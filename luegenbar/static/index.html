@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Lügen-Bar</title>
+<style>
+  :root {
+    --bg: #111316; --panel: #1b1e23; --panel-2: #23272e; --line: #343a44;
+    --ink: #f2efe8; --muted: #a2a9b4; --accent: #e0362a; --accent-dark: #b3281e;
+    --gold: #e6b450; --felt-1: #1f4a41; --felt-2: #12302a; --card: #f7f2e7; --card-ink: #17191c;
+    --ok: #58c08a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 16px/1.4 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; min-width: 1024px; overflow: hidden;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+  button:focus-visible, .card:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  header {
+    display: flex; align-items: center; gap: 24px; padding: 12px 24px;
+    border-bottom: 1px solid var(--line); flex: none;
+  }
+  header h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+  header h1 span { color: var(--accent); }
+  header .tag { color: var(--muted); font-size: 15px; }
+  header .spacer { flex: 1; }
+  .score { display: flex; gap: 14px; align-items: baseline; font-size: 15px; color: var(--muted); }
+  .score b { color: var(--ink); font-size: 20px; font-variant-numeric: tabular-nums; }
+  .btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 16px; font-weight: 600; }
+  .btn:hover { background: #2c313a; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-dark); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 330px; min-height: 0; }
+  .table {
+    position: relative; display: flex; flex-direction: column; gap: 14px; padding: 18px 24px;
+    background: radial-gradient(ellipse at 50% 45%, var(--felt-1), var(--felt-2) 75%); min-height: 0;
+  }
+  aside { background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  aside h2 { margin: 0; padding: 14px 18px 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  #log { flex: 1; overflow-y: auto; padding: 0 18px 12px; margin: 0; list-style: none; font-size: 14.5px; }
+  #log li { padding: 6px 0; border-bottom: 1px solid #272b32; }
+  #log li.round { color: var(--gold); font-weight: 700; border-bottom: 0; padding-top: 12px; }
+  #log li.bad { color: #ff8d84; }
+  #log li.good { color: var(--ok); }
+  .daystats { border-top: 1px solid var(--line); padding: 12px 18px 16px; font-size: 14px; color: var(--muted); }
+  .daystats div { display: flex; justify-content: space-between; padding: 2px 0; }
+  .daystats b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* Mitspieler */
+  .opponents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; flex: none; }
+  .seat {
+    background: rgba(10, 14, 16, .55); border: 2px solid transparent; border-radius: 14px;
+    padding: 12px 14px; position: relative; transition: border-color .2s, opacity .3s;
+  }
+  .seat.turn { border-color: var(--gold); }
+  .seat.dead { opacity: .38; }
+  .seat .top { display: flex; align-items: center; gap: 10px; }
+  .seat .name { font-size: 20px; font-weight: 800; }
+  .badge { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: #3a414c; color: #dfe4ea; }
+  .badge.ai { background: var(--accent); color: #fff; }
+  .seat .order { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .seat .row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; min-height: 44px; }
+  .backs { display: flex; }
+  .back {
+    width: 28px; height: 40px; border-radius: 5px; margin-right: -9px; border: 1.5px solid #0d0f11;
+    background: repeating-linear-gradient(45deg, #8f2219, #8f2219 4px, #a92b20 4px, #a92b20 8px);
+  }
+  .backs .none { color: var(--muted); font-size: 14px; }
+  .drum { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+  .drum .dots { display: flex; gap: 5px; }
+  .drum i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #8a929d; display: block; }
+  .drum i.used { background: #8a929d; }
+  .drum i.hit { background: var(--accent); border-color: var(--accent); }
+  .drum span { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .bubble {
+    position: absolute; left: 14px; right: 14px; top: calc(100% - 6px); z-index: 3; text-align: center;
+    background: var(--card); color: var(--card-ink); border-radius: 10px; padding: 7px 10px; font-weight: 700;
+    box-shadow: 0 6px 18px rgba(0,0,0,.45); opacity: 0; transform: translateY(-6px); pointer-events: none;
+    transition: opacity .2s, transform .2s;
+  }
+  .bubble.show { opacity: 1; transform: none; }
+  .bubble.shout { background: var(--accent); color: #fff; font-size: 19px; }
+
+  /* Mitte */
+  .middle { flex: 1; display: flex; align-items: center; justify-content: center; gap: 44px; min-height: 150px; }
+  .tablecard { text-align: center; }
+  .tablecard small, .pile small { display: block; color: #cfe3dc; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+  .card {
+    width: 78px; height: 110px; border-radius: 9px; background: var(--card); color: var(--card-ink);
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; position: relative;
+    box-shadow: 0 4px 12px rgba(0,0,0,.4); font-weight: 800; user-select: none; border: 3px solid transparent;
+  }
+  .card .sym { font-size: 40px; line-height: 1; }
+  .card .lbl { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; margin-top: 6px; color: #5a5f66; }
+  .card.joker .sym { color: var(--accent); }
+  .card.big { width: 96px; height: 134px; border-color: var(--gold); }
+  .card.big .sym { font-size: 52px; }
+  .card.down { background: repeating-linear-gradient(45deg, #8f2219, #8f2219 6px, #a92b20 6px, #a92b20 12px); border-color: #0d0f11; }
+  .card.down > * { visibility: hidden; }
+  .card.false { border-color: var(--accent); }
+  .card.true { border-color: var(--ok); }
+  .pile { text-align: center; min-width: 300px; }
+  .pile .cards { display: flex; gap: 10px; justify-content: center; min-height: 110px; align-items: center; }
+  .pile .empty { color: #9fb8b0; font-size: 15px; }
+  #narrator { flex: none; text-align: center; font-size: 24px; font-weight: 800; min-height: 34px; }
+  #narrator.bad { color: #ff9c94; } #narrator.good { color: #8fe0b3; }
+
+  /* Besucher */
+  .me { flex: none; background: rgba(10, 14, 16, .6); border: 2px solid transparent; border-radius: 16px; padding: 14px 18px; }
+  .me.turn { border-color: var(--gold); }
+  .me.dead { opacity: .5; }
+  .me .top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .me .name { font-size: 20px; font-weight: 800; }
+  .me .hint { color: var(--muted); font-size: 15px; }
+  .me .drum { margin-left: auto; flex-direction: row; align-items: center; gap: 10px; }
+  .me .play { display: flex; align-items: flex-end; gap: 22px; }
+  #hand { display: flex; gap: 10px; min-height: 124px; align-items: flex-end; }
+  #hand .card { cursor: pointer; transition: transform .12s; }
+  #hand .card.valid::after {
+    content: "echt"; position: absolute; top: 5px; right: 6px; font-size: 10px; letter-spacing: .05em;
+    text-transform: uppercase; color: #8a6a14; font-weight: 800;
+  }
+  #hand .card.sel { transform: translateY(-14px); border-color: var(--gold); }
+  #hand.locked .card { cursor: default; opacity: .75; }
+  .actions { display: flex; flex-direction: column; gap: 8px; flex: 1; align-items: flex-start; }
+  .actions .row { display: flex; gap: 10px; }
+  .actions .btn { font-size: 18px; padding: 13px 22px; border-radius: 12px; white-space: nowrap; }
+  .actions .btn.call { background: #fff; color: var(--accent-dark); border-color: #fff; font-weight: 800; }
+  #advice { font-size: 15px; color: var(--muted); min-height: 22px; }
+  #advice.lie { color: #ff9c94; } #advice.truth { color: #8fe0b3; }
+
+  /* Überlagerungen */
+  .overlay { position: fixed; inset: 0; background: rgba(8, 9, 11, .82); display: none; align-items: center; justify-content: center; z-index: 20; padding: 24px; }
+  .overlay.show { display: flex; }
+  .sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 28px 32px; max-width: 900px; width: 100%; max-height: 100%; overflow-y: auto; }
+  .sheet h2 { margin: 0 0 6px; font-size: 34px; font-weight: 800; letter-spacing: -0.01em; }
+  .sheet h3 { margin: 22px 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .sheet p.lead { margin: 0 0 14px; color: var(--muted); font-size: 18px; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; margin: 18px 0 22px; padding: 0; list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; padding-left: 44px; position: relative; font-size: 16.5px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .steps b { display: block; }
+  .warn { background: #4a2a12; border: 1px solid #a8641f; color: #ffd9a8; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; display: none; }
+  .warn.show { display: block; }
+
+  #roulette .sheet { max-width: 460px; text-align: center; }
+  .cylinder { width: 190px; height: 190px; margin: 14px auto 16px; position: relative; border-radius: 50%; background: #2b3038; border: 6px solid #4a515c; }
+  .cylinder.spin { animation: spin 1.3s cubic-bezier(.2,.7,.2,1); }
+  @keyframes spin { from { transform: rotate(0); } to { transform: rotate(900deg); } }
+  .cylinder i { position: absolute; width: 38px; height: 38px; border-radius: 50%; background: #0e1012; left: 50%; top: 50%; margin: -19px; }
+  .cylinder i.used { background: #59616c; }
+  .cylinder i.hit { background: var(--accent); }
+  #rouletteText { font-size: 19px; color: var(--muted); }
+  #rouletteResult { font-size: 32px; font-weight: 800; min-height: 44px; margin-top: 6px; }
+  #rouletteResult.dead { color: var(--accent); } #rouletteResult.alive { color: var(--ok); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; font-weight: 700; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.winner td:first-child::after { content: " · Sieger"; color: var(--gold); font-weight: 700; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fact { background: var(--panel-2); border-radius: 12px; padding: 12px 16px; font-size: 16px; }
+  .fact b { font-size: 26px; display: block; }
+  .timeline { display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; max-height: 132px; overflow-y: auto; }
+  .timeline div { display: flex; gap: 10px; align-items: center; }
+  .pill { font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
+  .pill.lie { background: var(--accent); color: #fff; } .pill.truth { background: #2f6e52; color: #dff6ea; }
+  .mini { display: inline-flex; gap: 3px; }
+  .mini span { background: var(--card); color: var(--card-ink); border-radius: 4px; padding: 0 6px; font-weight: 800; font-size: 13px; }
+  .mini span.f { background: #ffb3ac; }
+  .sheet .foot { display: flex; gap: 12px; align-items: center; margin-top: 8px; padding: 14px 0 0; position: sticky; bottom: -28px; background: var(--panel); padding-bottom: 28px; margin-bottom: -28px; }
+  .sheet .foot .note { color: var(--muted); font-size: 14px; flex: 1; }
+  #skip { position: absolute; right: 24px; bottom: 18px; display: none; z-index: 5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Die Lügen<span>-</span>Bar</h1>
+  <div class="tag">Kann eine KI besser lügen als du?</div>
+  <div class="spacer"></div>
+  <div class="score" id="score" title="Siege heute am Stand"></div>
+  <button class="btn" id="rulesBtn">Regeln</button>
+  <button class="btn" id="newBtn">Neue Partie</button>
+</header>
+
+<main>
+  <section class="table">
+    <div class="opponents" id="opponents"></div>
+    <div class="middle">
+      <div class="tablecard"><small>Tischkarte</small><div id="tableCard"></div></div>
+      <div class="pile"><small id="pileLabel">Zuletzt gelegt</small><div class="cards" id="pile"></div></div>
+    </div>
+    <div id="narrator" aria-live="polite"></div>
+    <div class="me" id="me">
+      <div class="top">
+        <span class="name">Du</span><span class="hint" id="meHint"></span>
+        <div class="drum" id="meDrum"></div>
+      </div>
+      <div class="play">
+        <div id="hand"></div>
+        <div class="actions">
+          <div id="advice"></div>
+          <div class="row">
+            <button class="btn primary" id="playBtn" disabled>Karten legen</button>
+            <button class="btn call" id="callBtn" disabled>Lüge!</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="btn" id="skip">Überspringen</button>
+  </section>
+  <aside>
+    <h2>Protokoll</h2>
+    <ul id="log"></ul>
+    <div class="daystats" id="daystats"></div>
+  </aside>
+</main>
+
+<div class="overlay show" id="start">
+  <div class="sheet">
+    <div class="warn" id="modelWarn">Kein trainiertes Modell gefunden. Die „KI“ zieht gerade zufällig. Zuerst trainieren: <code>python -m luegenbar.train</code></div>
+    <h2>Die Lügen-Bar</h2>
+    <p class="lead">Du spielst gegen eine KI und zwei Regelbots. Die KI hat das Lügen in <span id="episodes">vielen</span> Partien gegen sich selbst gelernt. Sie sieht deine Karten nicht.</p>
+    <ol class="steps">
+      <li><b>Tischkarte ansehen</b>Sie sagt, was gelegt werden soll: König, Dame oder Ass. Joker zählen immer.</li>
+      <li><b>Legen und behaupten</b>Wähle 1 bis 3 Karten. Du legst sie verdeckt und behauptest, es seien Tischkarten.</li>
+      <li><b>Oder „Lüge!“ rufen</b>Glaubst du dem Spieler vor dir nicht, dann zweifle an. Seine Karten werden aufgedeckt.</li>
+      <li><b>Roulette</b>Wer beim Lügen erwischt wird oder falsch anzweifelt, drückt ab. Eine von sechs Kammern ist geladen.</li>
+      <li><b>Gewinnen</b>Wer als Letzter übrig bleibt, gewinnt die Partie.</li>
+      <li><b>Die Beichte</b>Am Ende wird aufgedeckt, wer wann gelogen hat. Auch die KI.</li>
+    </ol>
+    <div class="foot">
+      <div class="note">Eine Partie dauert etwa drei bis fünf Minuten. Tasten: Enter = legen, L = „Lüge!“.</div>
+      <button class="btn primary" id="startBtn" style="font-size:20px;padding:14px 28px">Partie starten</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="roulette">
+  <div class="sheet">
+    <h3 style="margin-top:0">Roulette</h3>
+    <div id="rouletteText"></div>
+    <div class="cylinder" id="cylinder"></div>
+    <div id="rouletteResult"></div>
+  </div>
+</div>
+
+<div class="overlay" id="end">
+  <div class="sheet">
+    <h2 id="endTitle"></h2>
+    <p class="lead" id="endLead"></p>
+    <div class="facts" id="facts"></div>
+    <h3>Die Beichte: Wer hat wie gespielt?</h3>
+    <table id="confTable"></table>
+    <h3>Alle Züge, aufgedeckt</h3>
+    <div class="timeline" id="timeline"></div>
+    <div class="foot">
+      <div class="note" id="aiNote"></div>
+      <button class="btn primary" id="againBtn" style="font-size:20px;padding:14px 28px">Nochmal spielen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const NAMES = { K: "König", Q: "Dame", A: "Ass", J: "Joker" };
+const PLURAL = { K: "Könige", Q: "Damen", A: "Asse" };
+const SYMBOL = { K: "K", Q: "D", A: "A", J: "★" };
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms * speed));
+
+let S = null;            // aktueller Spielzustand, wie ihn der Besucher sehen darf
+let selected = new Set();
+let busy = false;        // läuft gerade eine Animation?
+let speed = 1;
+let pile = null;         // {player, count, cards?, lie?}
+
+function cardHTML(card, extra = "") {
+  const cls = ["card", card === "J" ? "joker" : "", extra].join(" ");
+  return `<div class="${cls}"><span class="sym">${SYMBOL[card] || ""}</span><span class="lbl">${NAMES[card] || ""}</span></div>`;
+}
+function claimText(count, table) { return count === 1 ? `1 ${NAMES[table]}` : `${count} ${PLURAL[table]}`; }
+function nameOf(seat) { return S.players[seat].name; }
+// Name im Akkusativ: "dich", "die KI" oder der Name des Regelbots.
+function accOf(seat) { return seat === 0 ? "dich" : nameOf(seat) === "Die KI" ? "die KI" : nameOf(seat); }
+function isValid(card) { return card === S.table || card === "J"; }
+
+function drumHTML(player) {
+  let html = "";
+  for (let i = 1; i <= 6; i++) {
+    const hit = !player.alive && i === player.pulls;
+    html += `<i class="${hit ? "hit" : i <= player.pulls ? "used" : ""}"></i>`;
+  }
+  const left = 6 - player.pulls;
+  const text = !player.alive ? "ausgeschieden" : player.pulls === 0 ? "noch kein Abzug" : `nächster Abzug: 1 zu ${left}`;
+  return `<div class="dots">${html}</div><span>${text}</span>`;
+}
+
+function render() {
+  if (!S) return;
+  // Mitspieler in Zugreihenfolge: nach dir kommt Platz 1, dann 2, dann 3.
+  $("opponents").innerHTML = [1, 2, 3].map((seat) => {
+    const p = S.players[seat];
+    const backs = p.cards ? Array.from({ length: p.cards }, () => '<div class="back"></div>').join("") : '<span class="none">keine Karten</span>';
+    const order = seat === 1 ? "zieht nach dir" : seat === 3 ? "zieht vor dir" : "";
+    return `<div class="seat ${S.current === seat ? "turn" : ""} ${p.alive ? "" : "dead"}" id="seat${seat}">
+      <div class="top"><span class="name">${p.name}</span>
+        <span class="badge ${p.role === "ai" ? "ai" : ""}">${p.role === "ai" ? "KI" : "Regelbot"}</span>
+        <span class="order">${order}</span></div>
+      <div class="row"><div class="backs">${backs}</div><div class="drum">${drumHTML(p)}</div></div>
+      <div class="bubble" id="bubble${seat}"></div></div>`;
+  }).join("");
+
+  $("tableCard").innerHTML = cardHTML(S.table, "big");
+
+  // Ablagestapel
+  if (!pile) {
+    $("pileLabel").textContent = "Zuletzt gelegt";
+    $("pile").innerHTML = '<span class="empty">Noch nichts gelegt.</span>';
+  } else {
+    $("pileLabel").textContent = `${nameOf(pile.player)} behauptet: ${claimText(pile.count, S.table)}`;
+    $("pile").innerHTML = pile.revealed
+      ? pile.cards.map((c) => cardHTML(c, isValid(c) ? "true" : "false")).join("")
+      : Array.from({ length: pile.count }, () => cardHTML("", "down")).join("");
+  }
+
+  // Der Besucher
+  const me = S.players[0];
+  $("me").className = "me " + (S.current === 0 ? "turn " : "") + (me.alive ? "" : "dead");
+  $("meDrum").innerHTML = drumHTML(me);
+  const myTurn = S.your_turn && !busy;
+  $("hand").className = myTurn && !S.must_call ? "" : "locked";
+  $("hand").innerHTML = S.hand.map((c, i) =>
+    `<div class="card ${c === "J" ? "joker" : ""} ${isValid(c) ? "valid" : ""} ${selected.has(i) ? "sel" : ""}" data-i="${i}" tabindex="${myTurn ? 0 : -1}" role="button" aria-pressed="${selected.has(i)}" aria-label="${NAMES[c]}">
+       <span class="sym">${SYMBOL[c]}</span><span class="lbl">${NAMES[c]}</span></div>`).join("");
+
+  const n = selected.size;
+  const lies = [...selected].filter((i) => !isValid(S.hand[i])).length;
+  $("playBtn").disabled = !(myTurn && !S.must_call && n >= 1 && n <= 3);
+  $("playBtn").textContent = n ? `Legen und „${claimText(n, S.table)}“ ansagen` : "Karten legen";
+  $("callBtn").disabled = !(myTurn && S.can_call);
+  $("callBtn").textContent = S.last_play && S.can_call ? `„Lüge!“ gegen ${accOf(S.last_play.player)}` : "Lüge!";
+
+  const advice = $("advice");
+  advice.className = "";
+  if (!me.alive) advice.textContent = "";
+  else if (!myTurn) advice.textContent = "";
+  else if (S.must_call) advice.textContent = "Nur du hast noch Karten. Du musst den letzten Zug anzweifeln.";
+  else if (n === 0) advice.textContent = S.can_call ? "Wähle 1 bis 3 Karten oder zweifle den letzten Zug an." : "Du eröffnest die Runde: Wähle 1 bis 3 Karten.";
+  else if (lies === 0) { advice.textContent = "Das ist ehrlich."; advice.className = "truth"; }
+  else { advice.textContent = `Das ist gelogen: ${lies} falsche ${lies === 1 ? "Karte" : "Karten"}.`; advice.className = "lie"; }
+
+  $("meHint").textContent = !me.alive ? "Du bist ausgeschieden." : myTurn ? "Du bist am Zug." : "";
+}
+
+function say(text, cls = "") { const n = $("narrator"); n.textContent = text; n.className = cls; }
+function log(text, cls = "") {
+  const li = document.createElement("li"); li.textContent = text; li.className = cls;
+  $("log").appendChild(li); $("log").scrollTop = $("log").scrollHeight;
+}
+async function bubble(seat, text, shout = false, ms = 1300) {
+  if (seat === 0) { say(text); await sleep(ms); return; }
+  const el = $("bubble" + seat);
+  if (!el) return;
+  el.textContent = text; el.className = "bubble show" + (shout ? " shout" : "");
+  await sleep(ms);
+  const again = $("bubble" + seat); if (again) again.className = "bubble";
+}
+
+function renderStats(stats) {
+  $("score").innerHTML = `Heute: Menschen <b>${stats.human_wins}</b> · KI <b>${stats.ai_wins}</b> · Regelbots <b>${stats.bot_wins}</b>`;
+  const pct = (x) => x === null ? "–" : Math.round(x * 100) + " %";
+  $("daystats").innerHTML =
+    `<div><span>Partien heute</span><b>${stats.games}</b></div>
+     <div><span>Menschen lügen in</span><b>${pct(stats.human_bluff_rate)}</b></div>
+     <div><span>Die KI lügt in</span><b>${pct(stats.ai_bluff_rate)}</b></div>
+     <div><span>„Lüge!“ der Menschen trifft</span><b>${pct(stats.human_call_accuracy)}</b></div>
+     <div><span>„Lüge!“ der KI trifft</span><b>${pct(stats.ai_call_accuracy)}</b></div>`;
+}
+
+// ------------------------------------------------------ Ereignisse abspielen
+
+async function playEvents(events) {
+  for (const e of events) {
+    if (e.type === "round_start") {
+      S.round = e.round; S.table = e.table; S.current = e.starter; pile = null; S.last_play = null;
+      S.players.forEach((p) => { p.cards = p.alive ? 5 : 0; });
+      S.hand = e.hand || S.hand; selected.clear();
+      log(`Runde ${e.round} · Tischkarte: ${NAMES[e.table]}`, "round");
+      say(`Runde ${e.round}: Gelegt werden ${PLURAL[e.table]}.`);
+      render(); await sleep(1300);
+    } else if (e.type === "play") {
+      S.current = e.player; render();
+      if (e.player !== 0) await sleep(700);
+      S.players[e.player].cards -= e.count;
+      pile = { player: e.player, count: e.count, revealed: false };
+      S.last_play = { player: e.player, count: e.count };
+      log(`${nameOf(e.player)} ${e.player === 0 ? "legst" : "legt"} ${e.count} ${e.count === 1 ? "Karte" : "Karten"}.`);
+      say(e.player === 0 ? `Du sagst an: ${claimText(e.count, S.table)}.` : "");
+      render();
+      if (e.player !== 0) await bubble(e.player, `${claimText(e.count, S.table)}!`);
+      else await sleep(700);
+    } else if (e.type === "call") {
+      S.current = e.player; render();
+      if (e.player !== 0) await sleep(500);
+      say(e.player === 0 ? `Du rufst: Lüge!` : `${nameOf(e.player)} ruft: Lüge!`);
+      if (e.player !== 0) await bubble(e.player, "Lüge!", true, 1100); else await sleep(900);
+      pile = { player: e.target, count: e.cards.length, cards: e.cards, revealed: true };
+      render();
+      const who = e.target === 0 ? "Du hast" : `${nameOf(e.target)} hat`;
+      const loser = e.loser === 0 ? "Du musst" : `${nameOf(e.loser)} muss`;
+      say(e.lie ? `${who} gelogen. ${loser} ans Roulette.` : `${who} die Wahrheit gesagt. ${loser} ans Roulette.`, e.loser === 0 ? "bad" : "good");
+      log(`${e.player === 0 ? "Du rufst" : nameOf(e.player) + " ruft"} „Lüge!“ gegen ${accOf(e.target)}: Es war ${e.lie ? "gelogen" : "ehrlich"}.`, e.loser === 0 ? "bad" : "");
+      await sleep(2000);
+    } else if (e.type === "roulette") {
+      await roulette(e);
+    } else if (e.type === "game_over") {
+      S.current = null; render();
+    }
+  }
+}
+
+async function roulette(e) {
+  const p = S.players[e.player];
+  const holes = Array.from({ length: 6 }, (_, i) => {
+    const angle = (i * 60 - 90) * Math.PI / 180;
+    return `<i class="${i < e.pull - 1 ? "used" : ""}" data-n="${i}" style="transform: translate(${Math.cos(angle) * 58}px, ${Math.sin(angle) * 58}px)"></i>`;
+  }).join("");
+  $("cylinder").innerHTML = holes;
+  $("cylinder").className = "cylinder";
+  $("rouletteText").textContent = `${e.player === 0 ? "Du drückst" : p.name + " drückt"} ab. Risiko: 1 zu ${Math.round(1 / e.chance)}.`;
+  $("rouletteResult").textContent = ""; $("rouletteResult").className = "";
+  $("roulette").classList.add("show");
+  await sleep(500);
+  void $("cylinder").offsetWidth; $("cylinder").classList.add("spin");
+  await sleep(1500);
+  p.pulls = e.pull;
+  const hole = $("cylinder").querySelector(`[data-n="${e.pull - 1}"]`);
+  if (e.dead) {
+    p.alive = false; p.cards = 0; hole.className = "hit";
+    $("rouletteResult").textContent = "Peng!"; $("rouletteResult").className = "dead";
+    log(`${p.name} ${e.player === 0 ? "bist" : "ist"} ausgeschieden.`, "bad");
+  } else {
+    hole.className = "used";
+    $("rouletteResult").textContent = "Klick. Überlebt."; $("rouletteResult").className = "alive";
+    log(`${p.name}: Klick. Überlebt (${e.pull}. Abzug).`);
+  }
+  await sleep(1700);
+  $("roulette").classList.remove("show");
+  if (e.player === 0 && e.dead) { speed = 0.35; $("skip").style.display = "block"; say("Du bist raus. So geht die Partie aus:", "bad"); }
+  render(); await sleep(400);
+}
+
+// ------------------------------------------------------------- Server-Aufrufe
+
+async function api(path, body) {
+  const response = await fetch(path, body === undefined ? { method: path === "/api/new" ? "POST" : "GET" } :
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.detail || "Fehler");
+  return data;
+}
+
+async function run(request) {
+  if (busy) return;
+  busy = true; render();
+  try {
+    const data = await request();
+    // Die neue Hand kommt mit dem Endzustand. Für die Animation wird sie der letzten Runde zugeordnet.
+    const starts = data.events.filter((e) => e.type === "round_start");
+    if (starts.length) starts[starts.length - 1].hand = data.state.hand;
+    await playEvents(data.events);
+    S = data.state; selected.clear(); renderStats(data.stats);
+    if (S.last_play === null) pile = null;
+    if (S.over) showEnd(data);
+    else if (S.your_turn) say(S.must_call ? "Du musst anzweifeln." : "Du bist am Zug.");
+  } catch (error) {
+    say(error.message, "bad");
+  } finally {
+    busy = false; render();
+  }
+}
+
+async function newGame() {
+  $("start").classList.remove("show"); $("end").classList.remove("show");
+  $("log").innerHTML = ""; $("skip").style.display = "none"; speed = 1; pile = null; selected.clear();
+  if (busy) return;
+  busy = true;
+  try {
+    const data = await api("/api/new");
+    // Leerer Tisch als Ausgangslage, dann die ersten Ereignisse abspielen.
+    S = JSON.parse(JSON.stringify(data.state));
+    S.players.forEach((p) => { p.cards = 5; p.pulls = 0; p.alive = true; });
+    S.current = null; S.last_play = null; S.your_turn = false; S.over = false;
+    const starts = data.events.filter((e) => e.type === "round_start");
+    starts[starts.length - 1].hand = data.state.hand;
+    renderStats(data.stats); render();
+    await playEvents(data.events);
+    S = data.state;
+    if (S.your_turn) say("Du bist am Zug.");
+  } catch (error) { say(error.message, "bad"); }
+  finally { busy = false; render(); }
+}
+
+// --------------------------------------------------------------- Die Beichte
+
+function showEnd(data) {
+  const c = S.confession, me = c.players[0], ai = c.players.find((p) => p.kind === "nfsp") || c.players.find((p) => p.name === "Die KI");
+  const winner = c.players[S.winner];
+  $("skip").style.display = "none"; speed = 1;
+  $("endTitle").textContent = S.winner === 0 ? "Du hast gewonnen." : `${winner.name} hat gewonnen.`;
+  $("endLead").textContent = S.winner === 0 ? "Du hast alle überlebt, auch die KI." : winner.kind === "nfsp" ? "Die KI war diesmal besser." : "Diesmal hat ein Regelbot gewonnen.";
+  const aiLiesOnMe = c.plays.filter((p) => p.player === ai.seat && p.lie).length;
+  const aiCaughtByMe = c.plays.filter((p) => p.player === ai.seat && p.lie && p.called_by === 0).length;
+  const myLies = me.lies, myCaught = me.lies_caught;
+  $("facts").innerHTML =
+    `<div class="fact"><b>${myLies}-mal</b>hast du gelogen. ${myLies ? `${myCaught}-mal wurdest du erwischt.` : "Ehrlich durch die Partie."}</div>
+     <div class="fact"><b>${aiLiesOnMe}-mal</b>hat die KI gelogen. ${aiLiesOnMe ? `${ai.lies_caught}-mal wurde sie erwischt${aiCaughtByMe ? `, davon ${aiCaughtByMe}-mal von dir` : ""}.` : ""}</div>`;
+  $("confTable").innerHTML =
+    `<tr><th>Spieler</th><th>Wer war das?</th><th class="num">Züge</th><th class="num">gelogen</th><th class="num">erwischt</th><th class="num">„Lüge!“ gerufen</th><th class="num">davon richtig</th></tr>` +
+    c.players.map((p) => `<tr class="${p.seat === S.winner ? "winner" : ""}"><td>${p.name}</td><td>${p.kind_label}</td>
+      <td class="num">${p.plays}</td><td class="num">${p.lies}</td><td class="num">${p.lies_caught}</td>
+      <td class="num">${p.calls}</td><td class="num">${p.calls_correct}</td></tr>`).join("");
+  $("timeline").innerHTML = c.plays.map((p) =>
+    `<div><span style="width:64px;color:var(--muted)">Runde ${p.round}</span><span style="width:70px;font-weight:700">${c.players[p.player].name}</span>
+      <span class="mini">${p.cards.map((x) => `<span class="${x === p.table || x === "J" ? "" : "f"}">${SYMBOL[x]}</span>`).join("")}</span>
+      <span style="color:var(--muted)">als ${NAMES[p.table]}</span>
+      <span class="pill ${p.lie ? "lie" : "truth"}">${p.lie ? "gelogen" : "ehrlich"}</span>
+      <span style="color:var(--muted)">${p.called_by === null ? "nicht angezweifelt" : "angezweifelt von " + c.players[p.called_by].name}</span></div>`).join("");
+  const decisions = c.ai_decisions.filter((d) => d.call_prob !== null && !d.forced);
+  const avg = decisions.length ? Math.round(100 * decisions.reduce((s, d) => s + d.call_prob, 0) / decisions.length) : null;
+  $("aiNote").textContent = avg === null ? "" : `Die KI würfelt mit: Sie hat in dieser Partie im Schnitt mit ${avg} % Wahrscheinlichkeit „Lüge!“ gerufen. Deshalb ist sie schwer zu durchschauen.`;
+  $("end").classList.add("show");
+}
+
+// ------------------------------------------------------------------ Bedienung
+
+$("hand").addEventListener("click", (event) => {
+  const card = event.target.closest(".card");
+  if (!card || busy || !S.your_turn || S.must_call) return;
+  const i = Number(card.dataset.i);
+  if (selected.has(i)) selected.delete(i); else if (selected.size < 3) selected.add(i);
+  render();
+});
+$("hand").addEventListener("keydown", (event) => {
+  if (event.key === " " && event.target.classList.contains("card")) { event.preventDefault(); event.target.click(); }
+});
+const doPlay = () => { if (!$("playBtn").disabled) run(() => api("/api/action", { type: "play", cards: [...selected] })); };
+const doCall = () => { if (!$("callBtn").disabled) run(() => api("/api/action", { type: "call" })); };
+$("playBtn").addEventListener("click", doPlay);
+$("callBtn").addEventListener("click", doCall);
+$("startBtn").addEventListener("click", newGame);
+$("againBtn").addEventListener("click", newGame);
+$("newBtn").addEventListener("click", () => { if (!busy) newGame(); });
+$("rulesBtn").addEventListener("click", () => {
+  $("startBtn").textContent = S && !S.over ? "Weiterspielen" : "Partie starten";
+  $("startBtn").onclick = S && !S.over ? (event) => { event.stopImmediatePropagation(); $("start").classList.remove("show"); } : null;
+  $("start").classList.add("show");
+});
+$("skip").addEventListener("click", () => { speed = 0; });
+document.addEventListener("keydown", (event) => {
+  if (document.querySelector(".overlay.show")) { if (event.key === "Enter" && $("start").classList.contains("show")) $("startBtn").click(); return; }
+  if (event.key === "Enter") doPlay();
+  if (event.key.toLowerCase() === "l") doCall();
+  if (/^[1-5]$/.test(event.key)) { const card = $("hand").children[Number(event.key) - 1]; if (card) card.click(); }
+});
+
+api("/api/info").then((info) => {
+  renderStats(info.stats);
+  if (!info.model.trained) $("modelWarn").classList.add("show");
+  if (info.model.episodes) $("episodes").textContent = info.model.episodes.toLocaleString("de-DE");
+});
+</script>
+</body>
+</html>

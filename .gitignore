@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# Zwischenmodelle der Hyperparameter-Studie (groß, lassen sich neu erzeugen)
+models/studie/
+results/studie/*.log
+# Tagesstatistik vom Stand
+results/demo_statistik.json

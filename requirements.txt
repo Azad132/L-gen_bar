@@ -1,0 +1,13 @@
+# Getestet mit Python 3.12
+torch==2.15.0          # neuronale Netze
+rlcard==1.2.0          # NFSP-Agent
+pettingzoo==1.28.0     # Schnittstelle der Spielumgebung
+gymnasium==1.4.0       # Beobachtungs- und Aktionsräume
+numpy==2.5.5
+fastapi==0.168.0       # Demo-Server
+uvicorn==0.56.0
+matplotlib==3.11.2     # Diagramme
+pytest==9.2.0          # Tests
+httpx==0.29.0          # wird von den Server-Tests gebraucht
+segno==1.6.6           # QR-Code für Poster und Paper (scripts/qr_code.py)
+pip                    # RLCard ruft beim Import "pip freeze" auf
