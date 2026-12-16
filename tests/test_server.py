@@ -56,3 +56,20 @@ def test_invalid_actions_are_rejected(tmp_path):
     assert client.post("/api/action", json={"type": "play", "cards": [9]}).status_code == 400
     if not data["state"]["can_call"]:
         assert client.post("/api/action", json={"type": "call"}).status_code == 400
+
+
+def test_confession_shows_memory_only_for_memory_model(tmp_path):
+    """Die Beichte zeigt das Gedächtnis der KI nur, wenn das Modell eines hat."""
+    import random
+
+    from luegenbar.agent import NFSPPlayer, make_agent
+    from luegenbar.bots import RandomBot
+    from luegenbar.server import Session
+
+    plain = Session(lambda s: RandomBot(seed=s), random.Random(1))
+    assert plain.memory_about_human() is None
+
+    agent = make_agent(memory=True)
+    session = Session(lambda s: NFSPPlayer(agent, "average", seed=s), random.Random(1))
+    memory = session.memory_about_human()
+    assert memory == {"shown_lies": 0, "shown": 0, "calls": 0, "call_chances": 0}

@@ -1,7 +1,7 @@
 """Training des NFSP-Agenten im Self-Play.
 
 Aufruf:
-    python -m luegenbar.train --episodes 60000
+    python -m luegenbar.train --memory --bots honest,random,suspicious
 
 Ablauf einer Trainingspartie:
     1. Vier Kopien desselben Agenten setzen sich an den Tisch. Jede würfelt für
@@ -12,6 +12,15 @@ Ablauf einer Trainingspartie:
 
 Alle ``--eval-every`` Partien spielt der Agent ein kleines Turnier gegen die drei
 Regelbots. Die Ergebnisse landen in ``results/training_log.csv`` (Lernkurve).
+
+Zwei Zusätze für das Experiment "Gedächtnis für Gegner":
+    --memory            Der Agent sieht 6 Zahlen mehr: Wie oft wurde der Ansager beim
+                        Lügen erwischt, wie oft zweifelt der nächste Spieler an?
+    --bots honest,random,suspicious --bot-share 0.5
+                        Gemischte Tische: In der Hälfte der Partien sitzen ein oder zwei
+                        Regelbots mit am Tisch. Nur so trifft der Agent im Training auf
+                        Gegner, die sich verschieden verhalten. Aus den Zügen der Bots
+                        lernt er nichts, er lernt nur aus seinen eigenen.
 """
 
 from __future__ import annotations
@@ -33,6 +42,7 @@ from .env import LuegenBarEnv
 from .stats import run_tournament
 
 RESULTS = Path(__file__).resolve().parent.parent / "results"
+TRAINING_BOTS = {"honest": HonestBot, "random": RandomBot, "suspicious": SuspiciousBot}
 
 
 class Seat:
@@ -56,6 +66,17 @@ class Seat:
         return self.agent.step(obs)
 
 
+class BotSeat:
+    """Ein Platz, auf dem im Training ein Regelbot sitzt (gemischte Tische)."""
+
+    def __init__(self, bot, env: LuegenBarEnv, index: int):
+        self.bot, self.env, self.index = bot, env, index
+
+    def step(self, obs):
+        # Der Bot braucht keine Zahlen, er schaut direkt auf den Spieltisch.
+        return self.bot.choose(self.env.game, self.index)
+
+
 def evaluate(agent, games: int, seed: int, mode: str = "average") -> dict:
     """Kleines Turnier: Agent gegen die drei Regelbots.
 
@@ -68,16 +89,32 @@ def evaluate(agent, games: int, seed: int, mode: str = "average") -> dict:
 def train(
     episodes: int, eval_every: int, eval_games: int, seed: int, out: Path, pull_penalty: float,
     overrides: dict | None = None, log_path: Path | None = None, refund: bool = False,
+    memory: bool = False, bots: list[str] | None = None, bot_share: float = 0.5,
 ) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.set_num_threads(1)  # kleine Netze: ein Thread ist schneller als viele
 
-    env = LuegenBarEnv(pull_penalty=pull_penalty, refund=refund)
-    meta = dict(seed=seed, pull_penalty=pull_penalty, refund=refund, overrides=overrides or {})
-    agent = make_agent(**(overrides or {}))
+    env = LuegenBarEnv(pull_penalty=pull_penalty, refund=refund, memory=memory)
+    bots = bots or []
+    meta = dict(
+        seed=seed, pull_penalty=pull_penalty, refund=refund, overrides=overrides or {},
+        memory=memory, bots=bots, bot_share=bot_share if bots else 0.0,
+    )
+    agent = make_agent(memory=memory, **(overrides or {}))
     seats = {name: Seat(agent) for name in env.possible_agents}
+    bot_pool = [TRAINING_BOTS[kind](seed + 10 + i) for i, kind in enumerate(bots)]
+    table_rng = random.Random(seed + 1)
+
+    def seat_players() -> dict:
+        """Wer sitzt in dieser Partie am Tisch? Meist vier Kopien des Agenten,
+        an gemischten Tischen ersetzen ein oder zwei Regelbots je eine Kopie."""
+        table = dict(seats)
+        if bot_pool and table_rng.random() < bot_share:
+            for name in table_rng.sample(env.possible_agents, table_rng.choice([1, 2])):
+                table[name] = BotSeat(table_rng.choice(bot_pool), env, env.possible_agents.index(name))
+        return table
 
     RESULTS.mkdir(exist_ok=True)
     log_path = log_path or RESULTS / "training_log.csv"
@@ -110,12 +147,15 @@ def train(
 
         log(0)
         for episode in range(1, episodes + 1):
-            for seat in seats.values():
-                seat.sample_mode()
-            trajectories = run_game_pettingzoo(env, seats, is_training=True)
-            for trajectory in reorganize_pettingzoo(trajectories).values():
-                for transition in trajectory:
-                    agent.feed(transition)
+            table = seat_players()
+            for seat in table.values():
+                if isinstance(seat, Seat):
+                    seat.sample_mode()
+            trajectories = run_game_pettingzoo(env, table, is_training=True)
+            for name, trajectory in reorganize_pettingzoo(trajectories).items():
+                if isinstance(table[name], Seat):  # aus den Zügen der Bots wird nicht gelernt
+                    for transition in trajectory:
+                        agent.feed(transition)
             if episode % eval_every == 0:
                 log(episode)
                 save_agent(agent, out, episodes=episode, decisions=agent.total_t, **meta)
@@ -126,12 +166,15 @@ def train(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Trainiert den NFSP-Agenten der Lügen-Bar im Self-Play.")
-    parser.add_argument("--episodes", type=int, default=60_000, help="Anzahl der Trainingspartien")
-    parser.add_argument("--eval-every", type=int, default=2_000, help="Abstand der Zwischenauswertungen")
+    parser.add_argument("--episodes", type=int, default=150_000, help="Anzahl der Trainingspartien")
+    parser.add_argument("--eval-every", type=int, default=5_000, help="Abstand der Zwischenauswertungen")
     parser.add_argument("--eval-games", type=int, default=2_000, help="Partien pro Zwischenauswertung")
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--pull-penalty", type=float, default=0.0, help="Strafe für einen überlebten Abzug")
+    parser.add_argument("--pull-penalty", type=float, default=0.25, help="Strafe für einen überlebten Abzug")
     parser.add_argument("--refund", action="store_true", help="Strafe am Ende der Partie zurückzahlen")
+    parser.add_argument("--memory", action="store_true", help="Beobachtung mit Gedächtnis für Gegner")
+    parser.add_argument("--bots", default="", help="Regelbots für gemischte Tische, z. B. honest,random,suspicious")
+    parser.add_argument("--bot-share", type=float, default=0.5, help="Anteil der Partien mit Regelbots am Tisch")
     parser.add_argument("--out", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--log", type=Path, default=None, help="Pfad der Lernkurve (CSV)")
     parser.add_argument(
@@ -143,7 +186,11 @@ def main() -> None:
     for item in args.set:
         name, value = item.split("=", 1)
         overrides[name] = json.loads(value)
-    train(args.episodes, args.eval_every, args.eval_games, args.seed, args.out, args.pull_penalty, overrides, args.log, args.refund)
+    bots = [kind for kind in args.bots.split(",") if kind]
+    train(
+        args.episodes, args.eval_every, args.eval_games, args.seed, args.out, args.pull_penalty, overrides, args.log,
+        args.refund, memory=args.memory, bots=bots, bot_share=args.bot_share,
+    )
 
 
 if __name__ == "__main__":

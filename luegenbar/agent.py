@@ -27,7 +27,7 @@ from rlcard.agents.pettingzoo_agents import NFSPAgentPettingZoo
 from rlcard.utils.utils import remove_illegal
 
 from .bots import Bot
-from .encoding import NUM_ACTIONS, OBS_SIZE, legal_actions, observe
+from .encoding import NUM_ACTIONS, legal_actions, obs_size, observe
 from .game import LiarsDeck
 
 # RLCard schreibt bei jedem Lernschritt eine Zeile in die Konsole. Das bremst
@@ -41,8 +41,8 @@ DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "models" / "nfsp.pt"
 DEFAULT_CONFIG = dict(
     hidden_layers_sizes=[128, 128],   # Policy-Netz
     q_mlp_layers=[128, 128],          # Q-Netz
-    anticipatory_param=0.1,           # Anteil "beste Antwort" im Training
-    rl_learning_rate=5e-4,
+    anticipatory_param=0.25,          # eta: Anteil "beste Antwort" im Training
+    rl_learning_rate=1e-4,            # Lernrate des Q-Netzes
     sl_learning_rate=1e-3,
     batch_size=256,                   # Batch des Policy-Netzes
     q_batch_size=256,                 # Batch des Q-Netzes
@@ -52,7 +52,7 @@ DEFAULT_CONFIG = dict(
     q_replay_memory_size=100_000,
     q_replay_memory_init_size=2_000,
     min_buffer_size_to_learn=2_000,
-    q_update_target_estimator_every=300,
+    q_update_target_estimator_every=1_000,  # Zielnetz alle 1.000 Lernschritte auffrischen
     q_discount_factor=0.99,
     q_epsilon_start=0.06,
     q_epsilon_end=0.0,
@@ -60,15 +60,20 @@ DEFAULT_CONFIG = dict(
 )
 
 
-def make_agent(**overrides) -> NFSPAgentPettingZoo:
-    """Erzeugt einen untrainierten NFSP-Agenten für die Lügen-Bar."""
+def make_agent(memory: bool = False, **overrides) -> NFSPAgentPettingZoo:
+    """Erzeugt einen untrainierten NFSP-Agenten für die Lügen-Bar.
+
+    memory=True: Der Agent bekommt zusätzlich das Gedächtnis für Gegner (65 statt 59 Zahlen).
+    """
     config = {**DEFAULT_CONFIG, **overrides}
-    return NFSPAgentPettingZoo(
+    agent = NFSPAgentPettingZoo(
         num_actions=NUM_ACTIONS,
-        state_shape=[OBS_SIZE],
+        state_shape=[obs_size(memory)],
         device=torch.device("cpu"),
         **config,
     )
+    agent.memory = memory
+    return agent
 
 
 def save_agent(agent: NFSPAgentPettingZoo, path: Path | str = DEFAULT_MODEL, **meta) -> None:
@@ -81,6 +86,7 @@ def save_agent(agent: NFSPAgentPettingZoo, path: Path | str = DEFAULT_MODEL, **m
             "q": agent._rl_agent.q_estimator.qnet.state_dict(),
             "hidden_layers_sizes": agent.policy_network.mlp_layers[:-1],
             "q_mlp_layers": agent._rl_agent.q_estimator.mlp_layers,
+            "memory": bool(getattr(agent, "memory", False)),
             "meta": meta,
         },
         path,
@@ -91,6 +97,7 @@ def load_agent(path: Path | str = DEFAULT_MODEL) -> NFSPAgentPettingZoo:
     """Lädt einen gespeicherten Agenten zum Spielen (nicht zum Weitertrainieren)."""
     data = torch.load(Path(path), map_location="cpu", weights_only=True)
     agent = make_agent(
+        memory=bool(data.get("memory", False)),  # ältere Modelle haben kein Gedächtnis
         hidden_layers_sizes=list(data["hidden_layers_sizes"]),
         q_mlp_layers=list(data["q_mlp_layers"]),
         reservoir_buffer_capacity=1,
@@ -123,13 +130,13 @@ class NFSPPlayer(Bot):
     def action_probs(self, game: LiarsDeck, player: int) -> np.ndarray:
         """Wahrscheinlichkeit jeder Aktion laut Durchschnittsstrategie."""
         legal = legal_actions(game, player)
-        probs = self.agent._act(observe(game, player))
+        probs = self.agent._act(observe(game, player, self.agent.memory))
         return remove_illegal(probs, legal)
 
     def q_values(self, game: LiarsDeck, player: int) -> np.ndarray:
         """Q-Werte aller Aktionen. Verbotene Aktionen haben den Wert -unendlich."""
         legal = legal_actions(game, player)
-        state = {"obs": observe(game, player), "legal_actions": {a: None for a in legal}}
+        state = {"obs": observe(game, player, self.agent.memory), "legal_actions": {a: None for a in legal}}
         return self.agent._rl_agent.predict(state)
 
     def choose(self, game: LiarsDeck, player: int) -> int:

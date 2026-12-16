@@ -5,6 +5,10 @@ Ein Netz kann nicht mit Karten umgehen, nur mit Zahlen. Diese Datei legt fest,
 * welche 10 Aktionen es gibt (``ACTIONS``) und
 * was ein Spieler sieht, als Vektor aus 59 Zahlen (``observe``).
 
+Optional kommt ein Gedächtnis aus 6 Zahlen dazu (``memory=True``): Wie oft wurde der
+Ansager schon beim Lügen erwischt, und wie oft zweifelt der nächste Spieler an?
+Damit kann sich der Agent innerhalb einer Partie auf seine Gegner einstellen.
+
 Wichtig: Der Vektor enthält nur, was der Spieler am Tisch wirklich wissen kann.
 Die Karten der anderen stehen nicht darin.
 
@@ -98,11 +102,53 @@ OBS_LAYOUT = [
 ]
 OBS_SIZE = sum(size for _, size in OBS_LAYOUT)
 
+# Gedächtnis für Gegner (optional). Alles darin ist öffentlich: Es wird nur gezählt,
+# was beim Aufdecken und beim Anzweifeln für alle sichtbar war.
+MEMORY_LAYOUT = [
+    ("Ansager: Anteil aufgedeckter Züge, die gelogen waren (geglättet)", 1),
+    ("Ansager: Zahl aufgedeckter Züge / 6", 1),
+    ("Ansager: Karten pro Zug im Mittel / 3", 1),
+    ("Ansager: Zahl der Züge / 12", 1),
+    ("nächster Spieler: Anteil der Gelegenheiten, bei denen er anzweifelt (geglättet)", 1),
+    ("nächster Spieler: Zahl der Gelegenheiten / 12", 1),
+]
+MEMORY_SIZE = sum(size for _, size in MEMORY_LAYOUT)
 
-def observe(game: LiarsDeck, player: int) -> np.ndarray:
-    """Was ``player`` gerade weiß, als Vektor aus ``OBS_SIZE`` Zahlen zwischen 0 und 1."""
+
+def obs_size(memory: bool = False) -> int:
+    """Länge des Beobachtungsvektors: 59 ohne, 65 mit Gedächtnis."""
+    return OBS_SIZE + (MEMORY_SIZE if memory else 0)
+
+
+def _memory(game: LiarsDeck, claimer: int | None, nxt: int | None) -> list[float]:
+    """Die 6 Gedächtnis-Zahlen.
+
+    Geglättet heißt: Es wird so getan, als gäbe es schon eine Lüge und einen ehrlichen
+    Zug. Ohne Erfahrung ist der Wert dann 0,5 und springt nach einem einzigen
+    aufgedeckten Zug nicht sofort auf 0 oder 1.
+    """
+    vec = [0.0] * MEMORY_SIZE
+    if claimer is not None:
+        shown = game.shown_lies[claimer] + game.shown_truths[claimer]
+        plays = game.plays_made[claimer]
+        vec[0] = (game.shown_lies[claimer] + 1) / (shown + 2)
+        vec[1] = min(shown, 6) / 6.0
+        vec[2] = game.cards_claimed[claimer] / plays / 3.0 if plays else 0.0
+        vec[3] = min(plays, 12) / 12.0
+    if nxt is not None:
+        chances = game.call_chances[nxt]
+        vec[4] = (game.calls_made[nxt] + 1) / (chances + 2)
+        vec[5] = min(chances, 12) / 12.0
+    return vec
+
+
+def observe(game: LiarsDeck, player: int, memory: bool = False) -> np.ndarray:
+    """Was ``player`` gerade weiß, als Vektor aus Zahlen zwischen 0 und 1.
+
+    Ohne Gedächtnis sind es ``OBS_SIZE`` (59) Zahlen, mit ``memory=True`` 6 mehr.
+    """
     if game.is_over or not game.alive[player]:
-        return np.zeros(OBS_SIZE, dtype=np.float32)
+        return np.zeros(obs_size(memory), dtype=np.float32)
 
     n_valid = game.count_valid(player)
     n_invalid = len(game.hands[player]) - n_valid
@@ -131,6 +177,8 @@ def observe(game: LiarsDeck, player: int) -> np.ndarray:
     vec += [game.valid_played[player] / HAND_SIZE]
     vec += [game.invalid_played[player] / HAND_SIZE]
     vec += [min(surplus, 5) / 5.0]
+    if memory:
+        vec += _memory(game, claimer, nxt)
     return np.asarray(vec, dtype=np.float32)
 
 

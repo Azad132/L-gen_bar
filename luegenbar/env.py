@@ -22,7 +22,7 @@ import numpy as np
 from gymnasium import spaces
 from pettingzoo import AECEnv
 
-from .encoding import NUM_ACTIONS, OBS_SIZE, action_mask, apply_action, observe
+from .encoding import NUM_ACTIONS, action_mask, apply_action, obs_size, observe
 from .game import LiarsDeck
 
 
@@ -30,10 +30,12 @@ class LuegenBarEnv(AECEnv):
     metadata = {"name": "luegenbar_v0", "render_modes": ["ansi"], "is_parallelizable": False}
 
     def __init__(
-        self, num_players: int = 4, pull_penalty: float = 0.0, refund: bool = False, render_mode: str | None = None
+        self, num_players: int = 4, pull_penalty: float = 0.0, refund: bool = False, memory: bool = False,
+        render_mode: str | None = None,
     ):
         super().__init__()
         self.num_players = num_players
+        self.memory = memory  # Beobachtung mit Gedächtnis für Gegner (6 Zahlen mehr)
         self.pull_penalty = pull_penalty
         self.refund = refund
         self.render_mode = render_mode
@@ -41,7 +43,7 @@ class LuegenBarEnv(AECEnv):
         self._index = {name: i for i, name in enumerate(self.possible_agents)}
         self._obs_space = spaces.Dict(
             {
-                "observation": spaces.Box(0.0, 1.0, (OBS_SIZE,), dtype=np.float32),
+                "observation": spaces.Box(0.0, 1.0, (obs_size(memory),), dtype=np.float32),
                 "action_mask": spaces.Box(0, 1, (NUM_ACTIONS,), dtype=np.int8),
             }
         )
@@ -67,7 +69,10 @@ class LuegenBarEnv(AECEnv):
 
     def observe(self, agent):
         player = self._index[agent]
-        return {"observation": observe(self.game, player), "action_mask": action_mask(self.game, player)}
+        return {
+            "observation": observe(self.game, player, self.memory),
+            "action_mask": action_mask(self.game, player),
+        }
 
     def step(self, action):
         agent = self.agent_selection

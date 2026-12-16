@@ -66,9 +66,8 @@ def _chance_line(ax, horizontal: bool = True, label: bool = True) -> None:
     if horizontal:
         ax.axhline(CHANCE, **style)
         if label:
-            # Links oben ist Platz: Die Lernkurven beginnen dort weit unter 25 %.
-            ax.annotate("Zufall 25 %", xy=(0, CHANCE), xycoords=("axes fraction", "data"),
-                        xytext=(4, 3), textcoords="offset points", ha="left", va="bottom", color=MUTED, fontsize=8)
+            ax.annotate("Zufall 25 %", xy=(1, CHANCE), xycoords=("axes fraction", "data"),
+                        xytext=(-4, -4), textcoords="offset points", ha="right", va="top", color=MUTED, fontsize=8)
     else:
         ax.axvline(CHANCE, **style)
         if label:
@@ -79,6 +78,21 @@ def _chance_line(ax, horizontal: bool = True, label: bool = True) -> None:
 def _read_log(path: Path) -> list[dict]:
     with open(path, newline="") as handle:
         return [{k: (float(v) if v else None) for k, v in row.items()} for row in csv.DictReader(handle)]
+
+
+def active_minutes(rows: list[dict]) -> float:
+    """Reine Rechenzeit eines Trainingslaufs in Minuten.
+
+    Die Spalte ``minutes`` misst die Uhrzeit. Ging der Laptop zwischendurch in den
+    Ruhezustand, zählt sie die Pause mit. Ein Abschnitt, der mehr als 2,5-mal so lange
+    dauert wie der mittlere Abschnitt (Median), gilt deshalb als Pause und wird durch
+    den mittleren Abschnitt ersetzt. Das Ergebnis ist eine Schätzung.
+    """
+    steps = sorted(b["minutes"] - a["minutes"] for a, b in zip(rows, rows[1:]))
+    if not steps:
+        return 0.0
+    median = steps[len(steps) // 2]
+    return sum(step if step < 2.5 * median else median for step in steps)
 
 
 def _line(ax, x, y, color, label, label_dy=0):
@@ -203,6 +217,8 @@ def study_table(folder: Path) -> list[dict]:
     """Kennzahlen aller Varianten, beste zuerst. Grundlage für die Wahl des Modells."""
     table = []
     for path in sorted(folder.glob("*.csv")):
+        if path.stem not in STUDY_LABELS:
+            continue  # gehört nicht zur Hyperparameter-Studie
         rows = _read_log(path)
         tail = rows[-LAST_N:]
         table.append(
@@ -210,6 +226,7 @@ def study_table(folder: Path) -> list[dict]:
                 "name": path.stem,
                 "label": STUDY_LABELS.get(path.stem, path.stem),
                 "episodes": int(rows[-1]["episode"]),
+                "minutes": active_minutes(rows),
                 "win_rate": sum(r["win_rate"] for r in tail) / len(tail),
                 "win_rate_best": sum(r["win_rate_best"] for r in tail) / len(tail),
                 "bluff_rate": sum(r["bluff_rate"] for r in tail) / len(tail),
@@ -221,7 +238,7 @@ def study_table(folder: Path) -> list[dict]:
 
 def plot_study(folder: Path, chosen: str | None) -> None:
     """Kleine Diagramme, eines pro Trainingsvariante. Die gewählte Variante ist blau."""
-    files = sorted(folder.glob("*.csv"))
+    files = [path for path in sorted(folder.glob("*.csv")) if path.stem in STUDY_LABELS]
     if not files:
         return
     cols = 3
@@ -255,6 +272,53 @@ def plot_study(folder: Path, chosen: str | None) -> None:
     _save(fig, "studie")
 
 
+# Experiment "Gedächtnis für Gegner": pro Trainingsart ein Lauf ohne und einer mit Gedächtnis.
+GRAY = "#8d9299"
+MEMORY_PAIRS = [
+    ("Nur Self-Play", "F_eta025_langsames_q", "J_gedaechtnis"),
+    ("Gemischte Tische, alle drei Bots", "K_gemischt", "L_gedaechtnis_gemischt"),
+    ("Gemischte Tische, ohne den Misstrauischen", "N_gemischt_ohne_m", "M_gedaechtnis_gemischt_ohne_m"),
+]
+MEMORY_SHORT = {
+    "F_eta025_langsames_q": "F", "J_gedaechtnis": "J", "K_gemischt": "K",
+    "L_gedaechtnis_gemischt": "L", "N_gemischt_ohne_m": "N", "M_gedaechtnis_gemischt_ohne_m": "M",
+}
+
+
+def plot_memory(folder: Path) -> None:
+    """Drei Trainingsarten nebeneinander, jeweils ohne (grau) und mit Gedächtnis (blau)."""
+    if not all((folder / f"{name}.csv").exists() for _, a, b in MEMORY_PAIRS for name in (a, b)):
+        return
+    fig, axes = plt.subplots(1, 3, figsize=(10.4, 2.9), sharey=True, gridspec_kw={"wspace": 0.12})
+    top = 60.0
+    for ax, (title, without, with_memory) in zip(axes, MEMORY_PAIRS):
+        curves = []
+        for name, color, label in ((without, GRAY, "ohne"), (with_memory, BLUE, "mit Gedächtnis")):
+            rows = _read_log(folder / f"{name}.csv")
+            curves.append(([r["episode"] / 1000 for r in rows], [100 * r["win_rate"] for r in rows], color, label))
+        # Beschriftung im Diagramm: die obere Linie über ihrem Ende, die untere darunter.
+        upper = curves[1][1][-1] >= curves[0][1][-1]
+        for i, (x, y, color, label) in enumerate(curves):
+            above = (i == 1) == upper
+            ax.plot(x, y, color=color, linewidth=2, solid_capstyle="round", solid_joinstyle="round", zorder=3)
+            ax.plot(x[-1], y[-1], "o", color=color, markersize=6.5, markeredgecolor="white", markeredgewidth=1.5,
+                    zorder=4, clip_on=False)
+            ax.annotate(f"{label} {_num(y[-1], 0)} %", xy=(x[-1], y[-1]), xytext=(0, 11 if above else -12),
+                        textcoords="offset points", ha="right", va="center", fontsize=8.5, color=INK, zorder=5,
+                        bbox=dict(facecolor="white", edgecolor="none", pad=1.0))
+            top = max(top, max(y) + 8)
+        _chance_line(ax, label=False)
+        _style(ax)
+        ax.set_title(title, fontsize=9.5)
+        ax.set_xlabel("Trainingspartien (in Tausend)")
+        ax.margins(x=0)
+    axes[0].set_ylabel("Gewinnrate gegen die\ndrei Regelbots in %")
+    axes[0].set_ylim(0, top)
+    fig.text(0.125, -0.13, "Gestrichelt: Zufall (25 %). Gemessen alle 5.000 Partien mit je 2.000 Partien, Durchschnittsstrategie.",
+             color=MUTED, fontsize=8)
+    _save(fig, "gedaechtnis")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Zeichnet die Diagramme der Lügen-Bar.")
     parser.add_argument("--log", type=Path, default=RESULTS / "training_log.csv")
@@ -266,9 +330,11 @@ def main() -> None:
     if args.tournament.exists():
         plot_tournament(args.tournament)
     plot_study(RESULTS / "studie", args.chosen)
+    plot_memory(RESULTS / "studie")
     for row in study_table(RESULTS / "studie"):
         print(f"{row['label']:<36} Gewinnrate {_num(100 * row['win_rate'])} %  (Q-Netz {_num(100 * row['win_rate_best'])} %)  "
-              f"Lügenquote {_num(100 * row['bluff_rate'])} %  nach {row['episodes']} Partien")
+              f"Lügenquote {_num(100 * row['bluff_rate'])} %  nach {row['episodes']} Partien, "
+              f"reine Rechenzeit etwa {_num(row['minutes'], 0)} min")
 
 
 if __name__ == "__main__":

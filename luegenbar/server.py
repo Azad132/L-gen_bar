@@ -178,6 +178,20 @@ class Session:
             ],
             "plays": plays,
             "ai_decisions": self.ai_decisions,
+            "memory": self.memory_about_human(),
+        }
+
+    def memory_about_human(self) -> dict | None:
+        """Was sich die KI in dieser Partie über den Besucher gemerkt hat (nur öffentliche Zählwerte)."""
+        agent = getattr(self.bots[self.ai_seat], "agent", None)
+        if not getattr(agent, "memory", False):
+            return None
+        game = self.game
+        return {
+            "shown_lies": game.shown_lies[HUMAN],
+            "shown": game.shown_lies[HUMAN] + game.shown_truths[HUMAN],
+            "calls": game.calls_made[HUMAN],
+            "call_chances": game.call_chances[HUMAN],
         }
 
 
@@ -242,7 +256,10 @@ def create_app(model_path: Path | None = None, seed: int | None = None, stats_fi
     if path.exists():
         agent = load_agent(path)
         ai_factory = lambda s: NFSPPlayer(agent, "average", seed=s)
-        model_info = {"trained": True, **{k: v for k, v in agent.meta.items() if k in ("episodes", "decisions")}}
+        model_info = {
+            "trained": True, "memory": agent.memory,
+            **{k: v for k, v in agent.meta.items() if k in ("episodes", "decisions")},
+        }
     else:
         ai_factory = lambda s: RandomBot(seed=s)
         model_info = {"trained": False}

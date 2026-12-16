@@ -77,6 +77,14 @@ class LiarsDeck:
         self.winner: int | None = None
         self.round_no = 0
         self.events: list[dict] = []
+        # Öffentliches Gedächtnis der Partie. Es bleibt über alle Runden erhalten und
+        # enthält nur, was jeder am Tisch mitzählen kann.
+        self.plays_made = [0] * n      # wie oft hat jeder gelegt?
+        self.cards_claimed = [0] * n   # wie viele Karten hat jeder insgesamt angesagt?
+        self.call_chances = [0] * n    # wie oft hätte jeder freiwillig anzweifeln können?
+        self.calls_made = [0] * n      # wie oft hat er es getan?
+        self.shown_lies = [0] * n      # aufgedeckte Züge, die gelogen waren
+        self.shown_truths = [0] * n    # aufgedeckte Züge, die ehrlich waren
         self._start_round(self.rng.randrange(n))
 
     def _start_round(self, starter: int) -> None:
@@ -146,6 +154,11 @@ class LiarsDeck:
             hand.remove(card)
         self.hands[player] = hand
 
+        if self.last_play is not None:
+            self.call_chances[player] += 1  # hätte anzweifeln können, hat aber gelegt
+        self.plays_made[player] += 1
+        self.cards_claimed[player] += len(cards)
+
         n_valid = sum(is_valid(card, self.table_card) for card in cards)
         self.claimed[player] += len(cards)
         self.valid_played[player] += n_valid
@@ -174,6 +187,13 @@ class LiarsDeck:
         target = self.last_play.player
         lie = any(not is_valid(card, self.table_card) for card in self.last_play.cards)
         loser = target if lie else caller
+        if not self.must_call():  # ein erzwungener Ruf sagt nichts über den Spieler
+            self.call_chances[caller] += 1
+            self.calls_made[caller] += 1
+        if lie:
+            self.shown_lies[target] += 1
+        else:
+            self.shown_truths[target] += 1
         self.events.append(
             {
                 "type": "call",

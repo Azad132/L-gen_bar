@@ -8,7 +8,8 @@ from pettingzoo.test import api_test
 
 from luegenbar.bots import RULE_BOTS
 from luegenbar.encoding import (
-    CALL, NUM_ACTIONS, OBS_SIZE, action_to_cards, apply_action, cards_to_action, legal_actions, observe,
+    CALL, MEMORY_SIZE, NUM_ACTIONS, OBS_SIZE, action_to_cards, apply_action, cards_to_action, legal_actions, obs_size,
+    observe,
 )
 from luegenbar.env import LuegenBarEnv
 from luegenbar.game import DECK, HAND_SIZE, LiarsDeck, death_chance, is_valid
@@ -176,3 +177,75 @@ def test_refund_keeps_total_reward():
             totals[agent] += reward
             env.step(None if done else rng.choice(list(np.flatnonzero(obs["action_mask"]))))
         assert sorted(round(v, 6) for v in totals.values()) == [-1.0, -1.0, -1.0, 1.0]
+
+
+# ------------------------------------------------------------ Gedächtnis für Gegner
+
+def test_memory_counts_public_events():
+    """Das Gedächtnis zählt, was alle sehen: aufgedeckte Lügen und Rufe."""
+    game = LiarsDeck(seed=3)
+    game.table_card = "Q"
+    liar = game.current
+    _force_hand(game, liar, ["K", "K", "Q", "A", "A"])
+    game.play(["K", "K"])
+    caller = game.current
+    assert game.plays_made[liar] == 1 and game.cards_claimed[liar] == 2
+    assert game.call_chances[liar] == 0  # wer die Runde eröffnet, kann nicht anzweifeln
+    game.call()
+    assert game.shown_lies[liar] == 1 and game.shown_truths[liar] == 0
+    assert game.calls_made[caller] == 1 and game.call_chances[caller] == 1
+    # Das Gedächtnis bleibt über die Runde hinaus erhalten.
+    assert game.round_no == 2 or game.is_over
+    assert game.shown_lies[liar] == 1
+
+
+def test_memory_observation_shape_and_bounds():
+    for seed in range(100):
+        game = LiarsDeck(seed=seed)
+        rng = random.Random(seed)
+        while not game.is_over:
+            player = game.current
+            obs = observe(game, player, memory=True)
+            assert obs.shape == (obs_size(True),) == (OBS_SIZE + MEMORY_SIZE,)
+            assert np.all(obs >= 0) and np.all(obs <= 1)
+            # Die ersten 59 Zahlen sind dieselben wie ohne Gedächtnis.
+            assert np.array_equal(obs[:OBS_SIZE], observe(game, player))
+            apply_action(game, rng.choice(legal_actions(game, player)))
+
+
+def test_memory_hides_other_hands():
+    """Auch mit Gedächtnis sieht ein Spieler keine fremden Karten."""
+    game = LiarsDeck(seed=9)
+    rng = random.Random(9)
+    for _ in range(12):  # ein paar Züge spielen, damit das Gedächtnis gefüllt ist
+        if game.is_over:
+            break
+        apply_action(game, rng.choice(legal_actions(game, game.current)))
+    if not game.is_over:
+        player = game.current
+        before = observe(game, player, memory=True).copy()
+        other = game.next_with_cards(player)
+        game.hands[other] = ["K"] * len(game.hands[other])
+        assert np.array_equal(before, observe(game, player, memory=True))
+
+
+def test_pettingzoo_api_with_memory():
+    api_test(LuegenBarEnv(memory=True), num_cycles=200)
+
+
+def test_training_with_memory_and_mixed_tables(tmp_path):
+    """Ein Mini-Training mit Gedächtnis und Regelbots am Tisch läuft durch und lässt sich laden."""
+    from luegenbar.agent import NFSPPlayer, load_agent
+    from luegenbar.stats import play_game
+    from luegenbar.train import train
+
+    out = tmp_path / "mini.pt"
+    train(
+        episodes=6, eval_every=3, eval_games=4, seed=1, out=out, pull_penalty=0.25, log_path=tmp_path / "log.csv",
+        memory=True, bots=["honest", "random"], bot_share=1.0,
+        overrides={"q_replay_memory_init_size": 64, "min_buffer_size_to_learn": 64, "batch_size": 32, "q_batch_size": 32},
+    )
+    agent = load_agent(out)
+    assert agent.memory is True and agent.meta["bots"] == ["honest", "random"]
+    players = [NFSPPlayer(agent, seed=1)] + [bot(seed=2 + i) for i, bot in enumerate(RULE_BOTS)]
+    assert play_game(players, seed=5).winner is not None

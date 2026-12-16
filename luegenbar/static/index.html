@@ -169,6 +169,8 @@
   .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .fact { background: var(--panel-2); border-radius: 12px; padding: 12px 16px; font-size: 16px; }
   .fact b { font-size: 26px; display: block; }
+  .fact.wide { grid-column: 1 / -1; }
+  .fact.wide b { font-size: 18px; margin-bottom: 4px; }
   .timeline { display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; max-height: 132px; overflow-y: auto; }
   .timeline div { display: flex; gap: 10px; align-items: center; }
   .pill { font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
@@ -228,7 +230,7 @@
   <div class="sheet">
     <div class="warn" id="modelWarn">Kein trainiertes Modell gefunden. Die „KI“ zieht gerade zufällig. Zuerst trainieren: <code>python -m luegenbar.train</code></div>
     <h2>Die Lügen-Bar</h2>
-    <p class="lead">Du spielst gegen eine KI und zwei Regelbots. Die KI hat das Lügen in <span id="episodes">vielen</span> Partien gegen sich selbst gelernt. Sie sieht deine Karten nicht.</p>
+    <p class="lead">Du spielst gegen eine KI und zwei Regelbots. Die KI hat das Lügen in <span id="episodes">vielen</span> Trainingspartien gelernt<span id="memoryLead"></span>. Sie sieht deine Karten nicht.</p>
     <ol class="steps">
       <li><b>Tischkarte ansehen</b>Sie sagt, was gelegt werden soll: König, Dame oder Ass. Joker zählen immer.</li>
       <li><b>Legen und behaupten</b>Wähle 1 bis 3 Karten. Du legst sie verdeckt und behauptest, es seien Tischkarten.</li>
@@ -523,7 +525,11 @@ function showEnd(data) {
   const myLies = me.lies, myCaught = me.lies_caught;
   $("facts").innerHTML =
     `<div class="fact"><b>${myLies}-mal</b>hast du gelogen. ${myLies ? `${myCaught}-mal wurdest du erwischt.` : "Ehrlich durch die Partie."}</div>
-     <div class="fact"><b>${aiLiesOnMe}-mal</b>hat die KI gelogen. ${aiLiesOnMe ? `${ai.lies_caught}-mal wurde sie erwischt${aiCaughtByMe ? `, davon ${aiCaughtByMe}-mal von dir` : ""}.` : ""}</div>`;
+     <div class="fact"><b>${aiLiesOnMe}-mal</b>hat die KI gelogen. ${aiLiesOnMe ? `${ai.lies_caught}-mal wurde sie erwischt${aiCaughtByMe ? `, davon ${aiCaughtByMe}-mal von dir` : ""}.` : ""}</div>` +
+    (c.memory ? `<div class="fact wide"><b>Das hat sich die KI über dich gemerkt</b>
+       ${c.memory.shown ? `${c.memory.shown_lies} von ${c.memory.shown} deiner aufgedeckten Züge waren gelogen.` : "Keiner deiner Züge wurde aufgedeckt."}
+       ${c.memory.call_chances ? `Bei ${c.memory.calls} von ${c.memory.call_chances} Gelegenheiten hast du „Lüge!“ gerufen.` : ""}
+       Damit schätzt sie ein, ob sie dir glaubt und ob sie sich eine Lüge traut.</div>` : "");
   $("confTable").innerHTML =
     `<tr><th>Spieler</th><th>Wer war das?</th><th class="num">Züge</th><th class="num">gelogen</th><th class="num">erwischt</th><th class="num">„Lüge!“ gerufen</th><th class="num">davon richtig</th></tr>` +
     c.players.map((p) => `<tr class="${p.seat === S.winner ? "winner" : ""}"><td>${p.name}</td><td>${p.kind_label}</td>
@@ -537,7 +543,7 @@ function showEnd(data) {
       <span style="color:var(--muted)">${p.called_by === null ? "nicht angezweifelt" : "angezweifelt von " + c.players[p.called_by].name}</span></div>`).join("");
   const decisions = c.ai_decisions.filter((d) => d.call_prob !== null && !d.forced);
   const avg = decisions.length ? Math.round(100 * decisions.reduce((s, d) => s + d.call_prob, 0) / decisions.length) : null;
-  $("aiNote").textContent = avg === null ? "" : `Die KI würfelt mit: Sie hat in dieser Partie im Schnitt mit ${avg} % Wahrscheinlichkeit „Lüge!“ gerufen. Deshalb ist sie schwer zu durchschauen.`;
+  $("aiNote").textContent = avg === null ? "" : `Die KI entscheidet nicht fest, sie würfelt: Wenn sie anzweifeln konnte, lag ihre Wahrscheinlichkeit für „Lüge!“ in dieser Partie im Schnitt bei ${avg} %.`;
   $("end").classList.add("show");
 }
 
@@ -577,6 +583,7 @@ api("/api/info").then((info) => {
   renderStats(info.stats);
   if (!info.model.trained) $("modelWarn").classList.add("show");
   if (info.model.episodes) $("episodes").textContent = info.model.episodes.toLocaleString("de-DE");
+  if (info.model.memory) $("memoryLead").textContent = " und merkt sich, wie du spielst";
 });
 </script>
 </body>
