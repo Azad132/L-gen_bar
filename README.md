@@ -51,7 +51,7 @@ In der Demo spielt Variante L.
 
 ![Training mit und ohne Gedächtnis](results/gedaechtnis.png)
 
-Alle Zahlen stehen in `results/turnier.json` (Variante L) und `results/vergleich.json` (alle Varianten).
+Alle Zahlen stehen in `results/turnier.json` (Variante L) und `results/vergleich.json` (alle Varianten). Die Wiederholung von K und L steht in `results/wiederholung.json`.
 
 ## Schnellstart
 
@@ -131,7 +131,7 @@ Vor jeder Trainingspartie würfelt jeder Sitz: mit Wahrscheinlichkeit η spielt 
 
 - **Bekannte Gegner:** Variante L trainiert auch gegen die Bots, an denen sie gemessen wird. Wie gut sie gegen Menschen spielt, ist nicht gemessen. Die Demo zählt das am Stand mit.
 - **Keine Garantie:** Die Theorie hinter NFSP gilt für zwei Spieler. Bei vier Spielern und mit Regelbots am Tisch ist es eine Heuristik.
-- **Wenige Läufe:** Jede Variante wurde einmal trainiert. Zwei Läufe mit gleichen Einstellungen und anderem Startwert (F und I) lagen 0,8 Prozentpunkte auseinander.
+- **Wenige Läufe:** Die Tabelle zeigt je einen Trainingslauf. K und L wurden mit anderem Startwert wiederholt und kamen auf 28,8 % und 48,4 % (`results/wiederholung.json`). Der große Unterschied ist also stabil. Die anderen Varianten der Tabelle wurden nur einmal trainiert.
 - **Nur drei feste Gegner:** Ein Gegner, der gezielt nach Schwächen sucht, könnte den Agenten stärker ausnutzen.
 - **Gedächtnis nur pro Partie:** Nach jeder Partie fängt der Agent neu an.
 

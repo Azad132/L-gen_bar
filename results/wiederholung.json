@@ -1,0 +1,2326 @@
+{
+  "games_per_table": 20000,
+  "seed": 2027,
+  "models": {
+    "L2": {
+      "model": "L2_gedaechtnis_gemischt_seed2.pt",
+      "training": {
+        "episodes": 150000,
+        "decisions": 8892949,
+        "seed": 7,
+        "pull_penalty": 0.25,
+        "refund": false,
+        "overrides": {
+          "anticipatory_param": 0.25,
+          "rl_learning_rate": 0.0001,
+          "q_update_target_estimator_every": 1000
+        },
+        "memory": true,
+        "bots": [
+          "honest",
+          "random",
+          "suspicious"
+        ],
+        "bot_share": 0.5
+      },
+      "games_per_table": 20000,
+      "seed": 2027,
+      "seconds": 55.4,
+      "tables": {
+        "haupttisch": {
+          "description": "Agent gegen die drei Regelbots",
+          "players_at_table": [
+            "nfsp",
+            "honest",
+            "random",
+            "suspicious"
+          ],
+          "focus": "nfsp",
+          "games": 20000,
+          "rounds_per_game": 11.3555,
+          "moves_per_game": 50.2047,
+          "players": {
+            "random": {
+              "games": 20000,
+              "wins": 595,
+              "plays": 165452,
+              "lies": 121122,
+              "lies_caught": 49786,
+              "truths_doubted": 16213,
+              "calls": 22765,
+              "calls_correct": 4073,
+              "forced_calls": 158,
+              "pulls": 68613,
+              "win_rate": 0.02975,
+              "win_rate_ci95": [
+                0.027484152926453346,
+                0.032196463620720275
+              ],
+              "bluff_rate": 0.7320673065299905,
+              "bluff_caught_rate": 0.41104010832053633,
+              "call_rate": 0.1209508174075668,
+              "call_accuracy": 0.17891500109817704,
+              "pulls_per_game": 3.43065
+            },
+            "suspicious": {
+              "games": 20000,
+              "wins": 762,
+              "plays": 113213,
+              "lies": 14646,
+              "lies_caught": 2310,
+              "truths_doubted": 8493,
+              "calls": 95867,
+              "calls_correct": 29704,
+              "forced_calls": 40,
+              "pulls": 68477,
+              "win_rate": 0.0381,
+              "win_rate_ci95": [
+                0.03553428586858559,
+                0.04084312355861164
+              ],
+              "bluff_rate": 0.12936676883396783,
+              "bluff_caught_rate": 0.15772224498156492,
+              "call_rate": 0.45851827051846183,
+              "call_accuracy": 0.3098459323854924,
+              "pulls_per_game": 3.42385
+            },
+            "honest": {
+              "games": 20000,
+              "wins": 8965,
+              "plays": 240245,
+              "lies": 2746,
+              "lies_caught": 368,
+              "truths_doubted": 50946,
+              "calls": 70539,
+              "calls_correct": 30519,
+              "forced_calls": 9044,
+              "pulls": 45731,
+              "win_rate": 0.44825,
+              "win_rate_ci95": [
+                0.44136816245115207,
+                0.4551517140109772
+              ],
+              "bluff_rate": 0.011429998543153864,
+              "bluff_caught_rate": 0.13401310997815002,
+              "call_rate": 0.22697114394563428,
+              "call_accuracy": 0.43265427635775955,
+              "pulls_per_game": 2.28655
+            },
+            "nfsp": {
+              "games": 20000,
+              "wins": 9678,
+              "plays": 258074,
+              "lies": 96220,
+              "lies_caught": 28780,
+              "truths_doubted": 70214,
+              "calls": 28084,
+              "calls_correct": 12721,
+              "forced_calls": 613,
+              "pulls": 44289,
+              "win_rate": 0.4839,
+              "win_rate_ci95": [
+                0.47697770322960803,
+                0.49082848055861
+              ],
+              "bluff_rate": 0.3728387981741671,
+              "bluff_caught_rate": 0.2991062149241322,
+              "call_rate": 0.09814158611676067,
+              "call_accuracy": 0.45296254094858285,
+              "pulls_per_game": 2.21445
+            }
+          }
+        },
+        "haupttisch_qnetz": {
+          "description": "Q-Netz des Agenten gegen die drei Regelbots",
+          "players_at_table": [
+            "nfsp_best",
+            "honest",
+            "random",
+            "suspicious"
+          ],
+          "focus": "nfsp",
+          "games": 20000,
+          "rounds_per_game": 11.33215,
+          "moves_per_game": 49.9161,
+          "players": {
+            "suspicious": {
+              "games": 20000,
+              "wins": 697,
+              "plays": 106606,
+              "lies": 12744,
+              "lies_caught": 1823,
+              "truths_doubted": 7721,
+              "calls": 94171,
+              "calls_correct": 27496,
+              "forced_calls": 13,
+              "pulls": 68499,
+              "win_rate": 0.03485,
+              "win_rate_ci95": [
+                0.032396212374099405,
+                0.03748244533332815
+              ],
+              "bluff_rate": 0.1195429900756055,
+              "bluff_caught_rate": 0.14304770872567482,
+              "call_rate": 0.4690328075426966,
+              "call_accuracy": 0.29197948412993385,
+              "pulls_per_game": 3.42495
+            },
+            "honest": {
+              "games": 20000,
+              "wins": 7125,
+              "plays": 239395,
+              "lies": 2881,
+              "lies_caught": 429,
+              "truths_doubted": 44012,
+              "calls": 70681,
+              "calls_correct": 32208,
+              "forced_calls": 14094,
+              "pulls": 50820,
+              "win_rate": 0.35625,
+              "win_rate_ci95": [
+                0.349641104911679,
+                0.36291410748312436
+              ],
+              "bluff_rate": 0.012034503644604106,
+              "bluff_caught_rate": 0.14890662964248524,
+              "call_rate": 0.22794734194197552,
+              "call_accuracy": 0.4556811590102008,
+              "pulls_per_game": 2.541
+            },
+            "random": {
+              "games": 20000,
+              "wins": 582,
+              "plays": 163959,
+              "lies": 119505,
+              "lies_caught": 50012,
+              "truths_doubted": 16269,
+              "calls": 21910,
+              "calls_correct": 3746,
+              "forced_calls": 716,
+              "pulls": 68869,
+              "win_rate": 0.0291,
+              "win_rate_ci95": [
+                0.02685933707451522,
+                0.03152152912870446
+              ],
+              "bluff_rate": 0.7288712422007941,
+              "bluff_caught_rate": 0.4184929500857705,
+              "call_rate": 0.11787872103470724,
+              "call_accuracy": 0.17097215883158376,
+              "pulls_per_game": 3.44345
+            },
+            "nfsp": {
+              "games": 20000,
+              "wins": 11596,
+              "plays": 261719,
+              "lies": 96330,
+              "lies_caught": 27059,
+              "truths_doubted": 79318,
+              "calls": 24532,
+              "calls_correct": 13248,
+              "forced_calls": 526,
+              "pulls": 38455,
+              "win_rate": 0.5798,
+              "win_rate_ci95": [
+                0.5729444940610477,
+                0.5866248558582197
+              ],
+              "bluff_rate": 0.3680665140857179,
+              "bluff_caught_rate": 0.28089899304474203,
+              "call_rate": 0.08570101065149117,
+              "call_accuracy": 0.5400293494211642,
+              "pulls_per_game": 1.92275
+            }
+          }
+        },
+        "vergleich_zocker": {
+          "description": "Zocker auf dem Platz des Agenten",
+          "players_at_table": [
+            "random",
+            "honest",
+            "random",
+            "suspicious"
+          ],
+          "focus": "random_0",
+          "games": 20000,
+          "rounds_per_game": 11.0596,
+          "moves_per_game": 43.3841,
+          "players": {
+            "random_0": {
+              "games": 20000,
+              "wins": 1134,
+              "plays": 163403,
+              "lies": 119242,
+              "lies_caught": 50228,
+              "truths_doubted": 17359,
+              "calls": 22416,
+              "calls_correct": 5514,
+              "forced_calls": 428,
+              "pulls": 67247,
+              "win_rate": 0.0567,
+              "win_rate_ci95": [
+                0.053579092386343945,
+                0.05999117303707353
+              ],
+              "bluff_rate": 0.7297418040060464,
+              "bluff_caught_rate": 0.42122741986883816,
+              "call_rate": 0.120633519715422,
+              "call_accuracy": 0.2459850107066381,
+              "pulls_per_game": 3.36235
+            },
+            "suspicious": {
+              "games": 20000,
+              "wins": 1859,
+              "plays": 125521,
+              "lies": 17049,
+              "lies_caught": 4556,
+              "truths_doubted": 16158,
+              "calls": 116021,
+              "calls_correct": 55056,
+              "forced_calls": 22,
+              "pulls": 65525,
+              "win_rate": 0.09295,
+              "win_rate_ci95": [
+                0.0890035813978267,
+                0.09705276089994479
+              ],
+              "bluff_rate": 0.13582587774157312,
+              "bluff_caught_rate": 0.2672297495454279,
+              "call_rate": 0.48033468299508986,
+              "call_accuracy": 0.47453478249627223,
+              "pulls_per_game": 3.27625
+            },
+            "honest": {
+              "games": 20000,
+              "wins": 15891,
+              "plays": 194317,
+              "lies": 1514,
+              "lies_caught": 442,
+              "truths_doubted": 65412,
+              "calls": 49095,
+              "calls_correct": 31144,
+              "forced_calls": 10121,
+              "pulls": 21092,
+              "win_rate": 0.79455,
+              "win_rate_ci95": [
+                0.7888941145872499,
+                0.8000927528152595
+              ],
+              "bluff_rate": 0.007791392415486036,
+              "bluff_caught_rate": 0.2919418758256275,
+              "call_rate": 0.20169506844362645,
+              "call_accuracy": 0.6343619513188716,
+              "pulls_per_game": 1.0546
+            },
+            "random_1": {
+              "games": 20000,
+              "wins": 1116,
+              "plays": 163249,
+              "lies": 119151,
+              "lies_caught": 50053,
+              "truths_doubted": 16984,
+              "calls": 22653,
+              "calls_correct": 5505,
+              "forced_calls": 436,
+              "pulls": 67328,
+              "win_rate": 0.0558,
+              "win_rate_ci95": [
+                0.052703273245486335,
+                0.05906733785553339
+              ],
+              "bluff_rate": 0.729872771043008,
+              "bluff_caught_rate": 0.420080402178748,
+              "call_rate": 0.1218545255026842,
+              "call_accuracy": 0.2430141703085684,
+              "pulls_per_game": 3.3664
+            }
+          }
+        },
+        "vergleich_ehrlich": {
+          "description": "Ehrlicher auf dem Platz des Agenten",
+          "players_at_table": [
+            "honest",
+            "honest",
+            "random",
+            "suspicious"
+          ],
+          "focus": "honest_0",
+          "games": 20000,
+          "rounds_per_game": 11.2709,
+          "moves_per_game": 49.7585,
+          "players": {
+            "random": {
+              "games": 20000,
+              "wins": 519,
+              "plays": 169790,
+              "lies": 124374,
+              "lies_caught": 44947,
+              "truths_doubted": 15933,
+              "calls": 24811,
+              "calls_correct": 1007,
+              "forced_calls": 0,
+              "pulls": 68751,
+              "win_rate": 0.02595,
+              "win_rate_ci95": [
+                0.02383593387252693,
+                0.028246142202300623
+              ],
+              "bluff_rate": 0.7325166382001296,
+              "bluff_caught_rate": 0.361385820187499,
+              "call_rate": 0.12749677545336355,
+              "call_accuracy": 0.04058683648381766,
+              "pulls_per_game": 3.43755
+            },
+            "suspicious": {
+              "games": 20000,
+              "wins": 456,
+              "plays": 126028,
+              "lies": 18127,
+              "lies_caught": 5290,
+              "truths_doubted": 16514,
+              "calls": 84095,
+              "calls_correct": 20196,
+              "forced_calls": 0,
+              "pulls": 69189,
+              "win_rate": 0.0228,
+              "win_rate_ci95": [
+                0.020821099637569743,
+                0.024962186308865666
+              ],
+              "bluff_rate": 0.14383311645031263,
+              "bluff_caught_rate": 0.2918298670491532,
+              "call_rate": 0.40021796757137484,
+              "call_accuracy": 0.24015696533682146,
+              "pulls_per_game": 3.45945
+            },
+            "honest_0": {
+              "games": 20000,
+              "wins": 9325,
+              "plays": 236472,
+              "lies": 2562,
+              "lies_caught": 344,
+              "truths_doubted": 70719,
+              "calls": 56550,
+              "calls_correct": 13481,
+              "forced_calls": 1761,
+              "pulls": 43858,
+              "win_rate": 0.46625,
+              "win_rate_ci95": [
+                0.4593433004946353,
+                0.47316966241544905
+              ],
+              "bluff_rate": 0.010834263676037756,
+              "bluff_caught_rate": 0.13427010148321625,
+              "call_rate": 0.19298892233347667,
+              "call_accuracy": 0.23839080459770115,
+              "pulls_per_game": 2.1929
+            },
+            "honest_1": {
+              "games": 20000,
+              "wins": 9700,
+              "plays": 237462,
+              "lies": 2546,
+              "lies_caught": 337,
+              "truths_doubted": 71334,
+              "calls": 56294,
+              "calls_correct": 13494,
+              "forced_calls": 1907,
+              "pulls": 43620,
+              "win_rate": 0.485,
+              "win_rate_ci95": [
+                0.4780770177627129,
+                0.491928743530658
+              ],
+              "bluff_rate": 0.010721715474475917,
+              "bluff_caught_rate": 0.13236449332285938,
+              "call_rate": 0.19163523468456814,
+              "call_accuracy": 0.239705830106228,
+              "pulls_per_game": 2.181
+            }
+          }
+        },
+        "vergleich_misstrauisch": {
+          "description": "Misstrauischer auf dem Platz des Agenten",
+          "players_at_table": [
+            "suspicious",
+            "honest",
+            "random",
+            "suspicious"
+          ],
+          "focus": "suspicious_0",
+          "games": 20000,
+          "rounds_per_game": 11.0613,
+          "moves_per_game": 39.90795,
+          "players": {
+            "honest": {
+              "games": 20000,
+              "wins": 16252,
+              "plays": 186354,
+              "lies": 1531,
+              "lies_caught": 638,
+              "truths_doubted": 82039,
+              "calls": 32766,
+              "calls_correct": 15190,
+              "forced_calls": 4314,
+              "pulls": 19329,
+              "win_rate": 0.8126,
+              "win_rate_ci95": [
+                0.8071318098544202,
+                0.8179481247917328
+              ],
+              "bluff_rate": 0.008215546755100507,
+              "bluff_caught_rate": 0.41672109732201174,
+              "call_rate": 0.14953450164293539,
+              "call_accuracy": 0.4635903070255753,
+              "pulls_per_game": 0.96645
+            },
+            "random": {
+              "games": 20000,
+              "wins": 602,
+              "plays": 138709,
+              "lies": 101374,
+              "lies_caught": 53707,
+              "truths_doubted": 17709,
+              "calls": 16501,
+              "calls_correct": 1336,
+              "forced_calls": 1,
+              "pulls": 68872,
+              "win_rate": 0.0301,
+              "win_rate_ci95": [
+                0.027820716179874,
+                0.03255976593712097
+              ],
+              "bluff_rate": 0.7308393831690806,
+              "bluff_caught_rate": 0.5297906761102452,
+              "call_rate": 0.10631402615810837,
+              "call_accuracy": 0.0809647900127265,
+              "pulls_per_game": 3.4436
+            },
+            "suspicious_0": {
+              "games": 20000,
+              "wins": 1560,
+              "plays": 125807,
+              "lies": 16645,
+              "lies_caught": 5673,
+              "truths_doubted": 27921,
+              "calls": 83633,
+              "calls_correct": 22802,
+              "forced_calls": 9,
+              "pulls": 66504,
+              "win_rate": 0.078,
+              "win_rate_ci95": [
+                0.07436384697315575,
+                0.08179823741367524
+              ],
+              "bluff_rate": 0.1323058335386743,
+              "bluff_caught_rate": 0.34082306999098827,
+              "call_rate": 0.3993172268907563,
+              "call_accuracy": 0.27264357370894265,
+              "pulls_per_game": 3.3252
+            },
+            "suspicious_1": {
+              "games": 20000,
+              "wins": 1586,
+              "plays": 126063,
+              "lies": 16177,
+              "lies_caught": 5470,
+              "truths_doubted": 28069,
+              "calls": 83993,
+              "calls_correct": 22944,
+              "forced_calls": 9,
+              "pulls": 66521,
+              "win_rate": 0.0793,
+              "win_rate_ci95": [
+                0.07563541070736554,
+                0.08312617436737332
+              ],
+              "bluff_rate": 0.12832472652562607,
+              "bluff_caught_rate": 0.33813438832910925,
+              "call_rate": 0.39986003732338044,
+              "call_accuracy": 0.2731656209446025,
+              "pulls_per_game": 3.32605
+            }
+          }
+        },
+        "einzel_ehrlich": {
+          "description": "Agent gegen drei Ehrliche",
+          "players_at_table": [
+            "nfsp",
+            "honest",
+            "honest",
+            "honest"
+          ],
+          "focus": "nfsp",
+          "games": 20000,
+          "rounds_per_game": 11.5492,
+          "moves_per_game": 65.79475,
+          "players": {
+            "nfsp": {
+              "games": 20000,
+              "wins": 8075,
+              "plays": 338943,
+              "lies": 140830,
+              "lies_caught": 36878,
+              "truths_doubted": 66300,
+              "calls": 12405,
+              "calls_correct": 17,
+              "forced_calls": 0,
+              "pulls": 49266,
+              "win_rate": 0.40375,
+              "win_rate_ci95": [
+                0.39696907091326683,
+                0.4105678973858624
+              ],
+              "bluff_rate": 0.4154975910403814,
+              "bluff_caught_rate": 0.26186181921465596,
+              "call_rate": 0.03530687523480993,
+              "call_accuracy": 0.0013704151551793631,
+              "pulls_per_game": 2.4633
+            },
+            "honest_1": {
+              "games": 20000,
+              "wins": 3936,
+              "plays": 247914,
+              "lies": 3033,
+              "lies_caught": 16,
+              "truths_doubted": 42150,
+              "calls": 70487,
+              "calls_correct": 11352,
+              "forced_calls": 2335,
+              "pulls": 60749,
+              "win_rate": 0.1968,
+              "win_rate_ci95": [
+                0.1913482729238789,
+                0.2023681820194556
+              ],
+              "bluff_rate": 0.0122340811733101,
+              "bluff_caught_rate": 0.005275304978569074,
+              "call_rate": 0.22137807356132674,
+              "call_accuracy": 0.16105097393845674,
+              "pulls_per_game": 3.03745
+            },
+            "honest_2": {
+              "games": 20000,
+              "wins": 3984,
+              "plays": 249977,
+              "lies": 2890,
+              "lies_caught": 22,
+              "truths_doubted": 42853,
+              "calls": 70520,
+              "calls_correct": 11584,
+              "forced_calls": 2327,
+              "pulls": 60540,
+              "win_rate": 0.1992,
+              "win_rate_ci95": [
+                0.1937226124283101,
+                0.20479292070808505
+              ],
+              "bluff_rate": 0.011561063617852842,
+              "bluff_caught_rate": 0.007612456747404845,
+              "call_rate": 0.22003326084175515,
+              "call_accuracy": 0.16426545660805444,
+              "pulls_per_game": 3.027
+            },
+            "honest_0": {
+              "games": 20000,
+              "wins": 4005,
+              "plays": 248077,
+              "lies": 3072,
+              "lies_caught": 12,
+              "truths_doubted": 42753,
+              "calls": 70518,
+              "calls_correct": 11771,
+              "forced_calls": 2392,
+              "pulls": 60429,
+              "win_rate": 0.20025,
+              "win_rate_ci95": [
+                0.19476148467090046,
+                0.20585364517495877
+              ],
+              "bluff_rate": 0.012383251974185435,
+              "bluff_caught_rate": 0.00390625,
+              "call_rate": 0.2213405734553273,
+              "call_accuracy": 0.1669219206443745,
+              "pulls_per_game": 3.02145
+            }
+          }
+        },
+        "einzel_zocker": {
+          "description": "Agent gegen drei Zocker",
+          "players_at_table": [
+            "nfsp",
+            "random",
+            "random",
+            "random"
+          ],
+          "focus": "nfsp",
+          "games": 20000,
+          "rounds_per_game": 11.4908,
+          "moves_per_game": 58.0505,
+          "players": {
+            "random_0": {
+              "games": 20000,
+              "wins": 2897,
+              "plays": 232902,
+              "lies": 168475,
+              "lies_caught": 45040,
+              "truths_doubted": 15313,
+              "calls": 41821,
+              "calls_correct": 25979,
+              "forced_calls": 6281,
+              "pulls": 63586,
+              "win_rate": 0.14485,
+              "win_rate_ci95": [
+                0.1400404239048389,
+                0.14979598431786972
+              ],
+              "bluff_rate": 0.7233729207993062,
+              "bluff_caught_rate": 0.26733936785873275,
+              "call_rate": 0.15222970046191983,
+              "call_accuracy": 0.6211950933741421,
+              "pulls_per_game": 3.1793
+            },
+            "random_1": {
+              "games": 20000,
+              "wins": 2860,
+              "plays": 233484,
+              "lies": 168752,
+              "lies_caught": 44961,
+              "truths_doubted": 15688,
+              "calls": 41512,
+              "calls_correct": 25710,
+              "forced_calls": 6334,
+              "pulls": 63481,
+              "win_rate": 0.143,
+              "win_rate_ci95": [
+                0.1382167787022501,
+                0.1479203400799742
+              ],
+              "bluff_rate": 0.7227561631632146,
+              "bluff_caught_rate": 0.26643239783824785,
+              "call_rate": 0.1509549229806979,
+              "call_accuracy": 0.6193389863172095,
+              "pulls_per_game": 3.17405
+            },
+            "nfsp": {
+              "games": 20000,
+              "wins": 11302,
+              "plays": 231796,
+              "lies": 111094,
+              "lies_caught": 20640,
+              "truths_doubted": 28061,
+              "calls": 76994,
+              "calls_correct": 60593,
+              "forced_calls": 8665,
+              "pulls": 39379,
+              "win_rate": 0.5651,
+              "win_rate_ci95": [
+                0.5582174868027611,
+                0.57195750918401
+              ],
+              "bluff_rate": 0.4792748796355416,
+              "bluff_caught_rate": 0.1857886114461627,
+              "call_rate": 0.24934097606787783,
+              "call_accuracy": 0.7869834013039977,
+              "pulls_per_game": 1.96895
+            },
+            "random_2": {
+              "games": 20000,
+              "wins": 2941,
+              "plays": 233012,
+              "lies": 168702,
+              "lies_caught": 44651,
+              "truths_doubted": 15462,
+              "calls": 41904,
+              "calls_correct": 25820,
+              "forced_calls": 6305,
+              "pulls": 63370,
+              "win_rate": 0.14705,
+              "win_rate_ci95": [
+                0.14220943659082896,
+                0.15202612664218523
+              ],
+              "bluff_rate": 0.724005630611299,
+              "bluff_caught_rate": 0.26467380351151737,
+              "call_rate": 0.1524247406480525,
+              "call_accuracy": 0.6161702940053455,
+              "pulls_per_game": 3.1685
+            }
+          }
+        },
+        "einzel_misstrauisch": {
+          "description": "Agent gegen drei Misstrauische",
+          "players_at_table": [
+            "nfsp",
+            "suspicious",
+            "suspicious",
+            "suspicious"
+          ],
+          "focus": "nfsp",
+          "games": 20000,
+          "rounds_per_game": 11.4675,
+          "moves_per_game": 37.4148,
+          "players": {
+            "nfsp": {
+              "games": 20000,
+              "wins": 11995,
+              "plays": 181915,
+              "lies": 47787,
+              "lies_caught": 31931,
+              "truths_doubted": 94094,
+              "calls": 7429,
+              "calls_correct": 2483,
+              "forced_calls": 83,
+              "pulls": 36877,
+              "win_rate": 0.59975,
+              "win_rate_ci95": [
+                0.5929411232279083,
+                0.6065205641711762
+              ],
+              "bluff_rate": 0.2626886183107495,
+              "bluff_caught_rate": 0.6681942787787474,
+              "call_rate": 0.03923546560757141,
+              "call_accuracy": 0.33423071745860816,
+              "pulls_per_game": 1.84385
+            },
+            "suspicious_2": {
+              "games": 20000,
+              "wins": 2711,
+              "plays": 112531,
+              "lies": 10941,
+              "lies_caught": 3655,
+              "truths_doubted": 30714,
+              "calls": 73899,
+              "calls_correct": 13360,
+              "forced_calls": 113,
+              "pulls": 64196,
+              "win_rate": 0.13555,
+              "win_rate_ci95": [
+                0.13087575357960926,
+                0.14036422664498918
+              ],
+              "bluff_rate": 0.09722654201953239,
+              "bluff_caught_rate": 0.33406452792249336,
+              "call_rate": 0.39639006597650595,
+              "call_accuracy": 0.18078729076171532,
+              "pulls_per_game": 3.2098
+            },
+            "suspicious_0": {
+              "games": 20000,
+              "wins": 2685,
+              "plays": 112182,
+              "lies": 10968,
+              "lies_caught": 3621,
+              "truths_doubted": 30540,
+              "calls": 73675,
+              "calls_correct": 13128,
+              "forced_calls": 120,
+              "pulls": 64169,
+              "win_rate": 0.13425,
+              "win_rate_ci95": [
+                0.1295952512559244,
+                0.13904522828076624
+              ],
+              "bluff_rate": 0.09776969567310263,
+              "bluff_caught_rate": 0.3301422319474836,
+              "call_rate": 0.39640691499378555,
+              "call_accuracy": 0.17818798778418732,
+              "pulls_per_game": 3.20845
+            },
+            "suspicious_1": {
+              "games": 20000,
+              "wins": 2609,
+              "plays": 112318,
+              "lies": 10883,
+              "lies_caught": 3605,
+              "truths_doubted": 31190,
+              "calls": 73900,
+              "calls_correct": 13399,
+              "forced_calls": 131,
+              "pulls": 64108,
+              "win_rate": 0.13045,
+              "win_rate_ci95": [
+                0.1258530980525809,
+                0.13518884101176362
+              ],
+              "bluff_rate": 0.09689453159778486,
+              "bluff_caught_rate": 0.33125057429017735,
+              "call_rate": 0.39684670654823917,
+              "call_accuracy": 0.1813125845737483,
+              "pulls_per_game": 3.2054
+            }
+          }
+        },
+        "gegenprobe_ehrlich": {
+          "description": "Ein Ehrlicher gegen drei Agenten",
+          "players_at_table": [
+            "honest",
+            "nfsp",
+            "nfsp",
+            "nfsp"
+          ],
+          "focus": "honest",
+          "games": 20000,
+          "rounds_per_game": 11.51385,
+          "moves_per_game": 67.61605,
+          "players": {
+            "nfsp_2": {
+              "games": 20000,
+              "wins": 6183,
+              "plays": 306091,
+              "lies": 137750,
+              "lies_caught": 29583,
+              "truths_doubted": 46047,
+              "calls": 39700,
+              "calls_correct": 17301,
+              "forced_calls": 3174,
+              "pulls": 54613,
+              "win_rate": 0.30915,
+              "win_rate_ci95": [
+                0.30278218451931826,
+                0.3155911183366692
+              ],
+              "bluff_rate": 0.4500295663707852,
+              "bluff_caught_rate": 0.21475862068965518,
+              "call_rate": 0.11480923447978693,
+              "call_accuracy": 0.4357934508816121,
+              "pulls_per_game": 2.73065
+            },
+            "nfsp_0": {
+              "games": 20000,
+              "wins": 6177,
+              "plays": 304955,
+              "lies": 137376,
+              "lies_caught": 29607,
+              "truths_doubted": 45955,
+              "calls": 39507,
+              "calls_correct": 17199,
+              "forced_calls": 3151,
+              "pulls": 54521,
+              "win_rate": 0.30885,
+              "win_rate_ci95": [
+                0.3024839602195107,
+                0.31528945786234425
+              ],
+              "bluff_rate": 0.45047957895427193,
+              "bluff_caught_rate": 0.21551799440950384,
+              "call_rate": 0.1146918963485087,
+              "call_accuracy": 0.4353405725567621,
+              "pulls_per_game": 2.72605
+            },
+            "nfsp_1": {
+              "games": 20000,
+              "wins": 6134,
+              "plays": 305349,
+              "lies": 137041,
+              "lies_caught": 29577,
+              "truths_doubted": 46095,
+              "calls": 39130,
+              "calls_correct": 17021,
+              "forced_calls": 3228,
+              "pulls": 54366,
+              "win_rate": 0.3067,
+              "win_rate_ci95": [
+                0.30034677872224536,
+                0.3131274651449927
+              ],
+              "bluff_rate": 0.4488012077982898,
+              "bluff_caught_rate": 0.21582592070986056,
+              "call_rate": 0.11359182998092772,
+              "call_accuracy": 0.43498594428826987,
+              "pulls_per_game": 2.7183
+            },
+            "honest": {
+              "games": 20000,
+              "wins": 1506,
+              "plays": 205649,
+              "lies": 3302,
+              "lies_caught": 4,
+              "truths_doubted": 3409,
+              "calls": 99911,
+              "calls_correct": 34650,
+              "forced_calls": 2476,
+              "pulls": 66777,
+              "win_rate": 0.0753,
+              "win_rate_ci95": [
+                0.07172388429178218,
+                0.07903923712785556
+              ],
+              "bluff_rate": 0.01605648459267976,
+              "bluff_caught_rate": 0.0012113870381586917,
+              "call_rate": 0.3269766985207488,
+              "call_accuracy": 0.34680865970713937,
+              "pulls_per_game": 3.33885
+            }
+          }
+        },
+        "gegenprobe_zocker": {
+          "description": "Ein Zocker gegen drei Agenten",
+          "players_at_table": [
+            "random",
+            "nfsp",
+            "nfsp",
+            "nfsp"
+          ],
+          "focus": "random",
+          "games": 20000,
+          "rounds_per_game": 11.61655,
+          "moves_per_game": 64.86805,
+          "players": {
+            "nfsp_0": {
+              "games": 20000,
+              "wins": 6360,
+              "plays": 279778,
+              "lies": 142832,
+              "lies_caught": 25677,
+              "truths_doubted": 32499,
+              "calls": 57063,
+              "calls_correct": 31998,
+              "forced_calls": 5791,
+              "pulls": 54686,
+              "win_rate": 0.318,
+              "win_rate_ci95": [
+                0.3115812115613483,
+                0.3244886921315504
+              ],
+              "bluff_rate": 0.510519054393126,
+              "bluff_caught_rate": 0.17977063963257534,
+              "call_rate": 0.16940633711454367,
+              "call_accuracy": 0.5607486462331108,
+              "pulls_per_game": 2.7343
+            },
+            "nfsp_1": {
+              "games": 20000,
+              "wins": 6368,
+              "plays": 280200,
+              "lies": 142683,
+              "lies_caught": 25694,
+              "truths_doubted": 32378,
+              "calls": 57192,
+              "calls_correct": 31924,
+              "forced_calls": 5655,
+              "pulls": 54869,
+              "win_rate": 0.3184,
+              "win_rate_ci95": [
+                0.3119789716025809,
+                0.3248907784558279
+              ],
+              "bluff_rate": 0.5092184154175589,
+              "bluff_caught_rate": 0.18007751449016351,
+              "call_rate": 0.16951202162469767,
+              "call_accuracy": 0.558189956637292,
+              "pulls_per_game": 2.74345
+            },
+            "nfsp_2": {
+              "games": 20000,
+              "wins": 6428,
+              "plays": 279667,
+              "lies": 142926,
+              "lies_caught": 25617,
+              "truths_doubted": 32806,
+              "calls": 56481,
+              "calls_correct": 31581,
+              "forced_calls": 5553,
+              "pulls": 54307,
+              "win_rate": 0.3214,
+              "win_rate_ci95": [
+                0.31496234625881886,
+                0.32790625154091585
+              ],
+              "bluff_rate": 0.5110577937332613,
+              "bluff_caught_rate": 0.17923260988203685,
+              "call_rate": 0.16802420362459392,
+              "call_accuracy": 0.5591437828650343,
+              "pulls_per_game": 2.71535
+            },
+            "random": {
+              "games": 20000,
+              "wins": 844,
+              "plays": 225385,
+              "lies": 162978,
+              "lies_caught": 45126,
+              "truths_doubted": 12534,
+              "calls": 41653,
+              "calls_correct": 20983,
+              "forced_calls": 2943,
+              "pulls": 68469,
+              "win_rate": 0.0422,
+              "win_rate_ci95": [
+                0.039500454199242724,
+                0.04507538047443316
+              ],
+              "bluff_rate": 0.7231093462297846,
+              "bluff_caught_rate": 0.2768839966130398,
+              "call_rate": 0.15598154569761608,
+              "call_accuracy": 0.503757232372218,
+              "pulls_per_game": 3.42345
+            }
+          }
+        },
+        "gegenprobe_misstrauisch": {
+          "description": "Ein Misstrauischer gegen drei Agenten",
+          "players_at_table": [
+            "suspicious",
+            "nfsp",
+            "nfsp",
+            "nfsp"
+          ],
+          "focus": "suspicious",
+          "games": 20000,
+          "rounds_per_game": 11.5275,
+          "moves_per_game": 55.37545,
+          "players": {
+            "suspicious": {
+              "games": 20000,
+              "wins": 333,
+              "plays": 94851,
+              "lies": 11693,
+              "lies_caught": 712,
+              "truths_doubted": 526,
+              "calls": 91807,
+              "calls_correct": 23197,
+              "forced_calls": 88,
+              "pulls": 69368,
+              "win_rate": 0.01665,
+              "win_rate_ci95": [
+                0.014967184589833683,
+                0.01851846348688374
+              ],
+              "bluff_rate": 0.12327756164932367,
+              "bluff_caught_rate": 0.06089113144616437,
+              "call_rate": 0.49184604999517834,
+              "call_accuracy": 0.2526713649286002,
+              "pulls_per_game": 3.4684
+            },
+            "nfsp_2": {
+              "games": 20000,
+              "wins": 6591,
+              "plays": 261783,
+              "lies": 113699,
+              "lies_caught": 26609,
+              "truths_doubted": 50461,
+              "calls": 42269,
+              "calls_correct": 18471,
+              "forced_calls": 4065,
+              "pulls": 53817,
+              "win_rate": 0.32955,
+              "win_rate_ci95": [
+                0.3230687194596058,
+                0.33609674803739753
+              ],
+              "bluff_rate": 0.43432537636133745,
+              "bluff_caught_rate": 0.23403020255235316,
+              "call_rate": 0.1390189835949114,
+              "call_accuracy": 0.43698691712602616,
+              "pulls_per_game": 2.69085
+            },
+            "nfsp_1": {
+              "games": 20000,
+              "wins": 6577,
+              "plays": 260431,
+              "lies": 113042,
+              "lies_caught": 26605,
+              "truths_doubted": 49656,
+              "calls": 42142,
+              "calls_correct": 18274,
+              "forced_calls": 4046,
+              "pulls": 53830,
+              "win_rate": 0.32885,
+              "win_rate_ci95": [
+                0.3223723789784902,
+                0.33539335737887027
+              ],
+              "bluff_rate": 0.434057389481283,
+              "bluff_caught_rate": 0.23535500079616425,
+              "call_rate": 0.13927878561537216,
+              "call_accuracy": 0.4336291585591571,
+              "pulls_per_game": 2.6915
+            },
+            "nfsp_0": {
+              "games": 20000,
+              "wins": 6499,
+              "plays": 259894,
+              "lies": 113350,
+              "lies_caught": 26386,
+              "truths_doubted": 49595,
+              "calls": 42033,
+              "calls_correct": 18262,
+              "forced_calls": 4100,
+              "pulls": 53535,
+              "win_rate": 0.32495,
+              "win_rate_ci95": [
+                0.31849306812137107,
+                0.33147416617226594
+              ],
+              "bluff_rate": 0.43613934911925634,
+              "bluff_caught_rate": 0.23278341420379356,
+              "call_rate": 0.13921577069953994,
+              "call_accuracy": 0.4344681559726881,
+              "pulls_per_game": 2.67675
+            }
+          }
+        }
+      }
+    },
+    "K2": {
+      "model": "K2_gemischt_seed2.pt",
+      "training": {
+        "episodes": 150000,
+        "decisions": 9229073,
+        "seed": 7,
+        "pull_penalty": 0.25,
+        "refund": false,
+        "overrides": {
+          "anticipatory_param": 0.25,
+          "rl_learning_rate": 0.0001,
+          "q_update_target_estimator_every": 1000
+        },
+        "memory": false,
+        "bots": [
+          "honest",
+          "random",
+          "suspicious"
+        ],
+        "bot_share": 0.5
+      },
+      "games_per_table": 20000,
+      "seed": 2027,
+      "seconds": 58.5,
+      "tables": {
+        "haupttisch": {
+          "description": "Agent gegen die drei Regelbots",
+          "players_at_table": [
+            "nfsp",
+            "honest",
+            "random",
+            "suspicious"
+          ],
+          "focus": "nfsp",
+          "games": 20000,
+          "rounds_per_game": 11.36675,
+          "moves_per_game": 48.96445,
+          "players": {
+            "random": {
+              "games": 20000,
+              "wins": 766,
+              "plays": 168759,
+              "lies": 123354,
+              "lies_caught": 49608,
+              "truths_doubted": 16128,
+              "calls": 23695,
+              "calls_correct": 5280,
+              "forced_calls": 166,
+              "pulls": 68166,
+              "win_rate": 0.0383,
+              "win_rate_ci95": [
+                0.035727575025839196,
+                0.04104975758411309
+              ],
+              "bluff_rate": 0.7309476827902512,
+              "bluff_caught_rate": 0.4021596381146943,
+              "call_rate": 0.12312033005289576,
+              "call_accuracy": 0.22283182105929522,
+              "pulls_per_game": 3.4083
+            },
+            "suspicious": {
+              "games": 20000,
+              "wins": 1487,
+              "plays": 130356,
+              "lies": 18621,
+              "lies_caught": 3990,
+              "truths_doubted": 12305,
+              "calls": 108708,
+              "calls_correct": 45890,
+              "forced_calls": 20,
+              "pulls": 66814,
+              "win_rate": 0.07435,
+              "win_rate_ci95": [
+                0.07079533174599623,
+                0.07806815455555499
+              ],
+              "bluff_rate": 0.1428472797569732,
+              "bluff_caught_rate": 0.2142742065410021,
+              "call_rate": 0.4547234213432386,
+              "call_accuracy": 0.4221400448909004,
+              "pulls_per_game": 3.3407
+            },
+            "honest": {
+              "games": 20000,
+              "wins": 11997,
+              "plays": 225733,
+              "lies": 2244,
+              "lies_caught": 449,
+              "truths_doubted": 60446,
+              "calls": 63793,
+              "calls_correct": 30962,
+              "forced_calls": 5859,
+              "pulls": 36304,
+              "win_rate": 0.59985,
+              "win_rate_ci95": [
+                0.5930413862534809,
+                0.606620262736981
+              ],
+              "bluff_rate": 0.009940947934063695,
+              "bluff_caught_rate": 0.2000891265597148,
+              "call_rate": 0.22033599745791396,
+              "call_accuracy": 0.4853510573260389,
+              "pulls_per_game": 1.8152
+            },
+            "nfsp": {
+              "games": 20000,
+              "wins": 5750,
+              "plays": 227106,
+              "lies": 121121,
+              "lies_caught": 40237,
+              "truths_doubted": 44172,
+              "calls": 24394,
+              "calls_correct": 8736,
+              "forced_calls": 700,
+              "pulls": 56051,
+              "win_rate": 0.2875,
+              "win_rate_ci95": [
+                0.2812686088548701,
+                0.2938130094678825
+              ],
+              "bluff_rate": 0.533323646226872,
+              "bluff_caught_rate": 0.3322049850975471,
+              "call_rate": 0.09699403578528827,
+              "call_accuracy": 0.3581208493891941,
+              "pulls_per_game": 2.80255
+            }
+          }
+        },
+        "haupttisch_qnetz": {
+          "description": "Q-Netz des Agenten gegen die drei Regelbots",
+          "players_at_table": [
+            "nfsp_best",
+            "honest",
+            "random",
+            "suspicious"
+          ],
+          "focus": "nfsp",
+          "games": 20000,
+          "rounds_per_game": 11.36725,
+          "moves_per_game": 51.31495,
+          "players": {
+            "suspicious": {
+              "games": 20000,
+              "wins": 2207,
+              "plays": 148699,
+              "lies": 23601,
+              "lies_caught": 5984,
+              "truths_doubted": 15402,
+              "calls": 112375,
+              "calls_correct": 53514,
+              "forced_calls": 96,
+              "pulls": 64914,
+              "win_rate": 0.11035,
+              "win_rate_ci95": [
+                0.10608213177212764,
+                0.11476752742533375
+              ],
+              "bluff_rate": 0.15871660199463344,
+              "bluff_caught_rate": 0.2535485784500657,
+              "call_rate": 0.43043351693389614,
+              "call_accuracy": 0.4762091212458287,
+              "pulls_per_game": 3.2457
+            },
+            "honest": {
+              "games": 20000,
+              "wins": 11918,
+              "plays": 233976,
+              "lies": 2209,
+              "lies_caught": 400,
+              "truths_doubted": 60519,
+              "calls": 69500,
+              "calls_correct": 35692,
+              "forced_calls": 5031,
+              "pulls": 36394,
+              "win_rate": 0.5959,
+              "win_rate_ci95": [
+                0.5890812203357105,
+                0.602681945795339
+              ],
+              "bluff_rate": 0.009441139262146545,
+              "bluff_caught_rate": 0.1810774105930285,
+              "call_rate": 0.22901316743333905,
+              "call_accuracy": 0.5135539568345324,
+              "pulls_per_game": 1.8197
+            },
+            "random": {
+              "games": 20000,
+              "wins": 995,
+              "plays": 182130,
+              "lies": 132985,
+              "lies_caught": 47762,
+              "truths_doubted": 16116,
+              "calls": 27707,
+              "calls_correct": 7757,
+              "forced_calls": 241,
+              "pulls": 67922,
+              "win_rate": 0.04975,
+              "win_rate_ci95": [
+                0.046822117938020394,
+                0.05285081688465887
+              ],
+              "bluff_rate": 0.7301652665678362,
+              "bluff_caught_rate": 0.35915328796480805,
+              "call_rate": 0.1320405838817749,
+              "call_accuracy": 0.2799653517161728,
+              "pulls_per_game": 3.3961
+            },
+            "nfsp": {
+              "games": 20000,
+              "wins": 4880,
+              "plays": 234149,
+              "lies": 165501,
+              "lies_caught": 49404,
+              "truths_doubted": 31758,
+              "calls": 11732,
+              "calls_correct": 3178,
+              "forced_calls": 663,
+              "pulls": 58115,
+              "win_rate": 0.244,
+              "win_rate_ci95": [
+                0.23809706612203121,
+                0.2500012599514966
+              ],
+              "bluff_rate": 0.7068191621574297,
+              "bluff_caught_rate": 0.29851179146953793,
+              "call_rate": 0.04771413813999455,
+              "call_accuracy": 0.27088305489260145,
+              "pulls_per_game": 2.90575
+            }
+          }
+        },
+        "vergleich_zocker": {
+          "description": "Zocker auf dem Platz des Agenten",
+          "players_at_table": [
+            "random",
+            "honest",
+            "random",
+            "suspicious"
+          ],
+          "focus": "random_0",
+          "games": 20000,
+          "rounds_per_game": 11.0596,
+          "moves_per_game": 43.3841,
+          "players": {
+            "random_0": {
+              "games": 20000,
+              "wins": 1134,
+              "plays": 163403,
+              "lies": 119242,
+              "lies_caught": 50228,
+              "truths_doubted": 17359,
+              "calls": 22416,
+              "calls_correct": 5514,
+              "forced_calls": 428,
+              "pulls": 67247,
+              "win_rate": 0.0567,
+              "win_rate_ci95": [
+                0.053579092386343945,
+                0.05999117303707353
+              ],
+              "bluff_rate": 0.7297418040060464,
+              "bluff_caught_rate": 0.42122741986883816,
+              "call_rate": 0.120633519715422,
+              "call_accuracy": 0.2459850107066381,
+              "pulls_per_game": 3.36235
+            },
+            "suspicious": {
+              "games": 20000,
+              "wins": 1859,
+              "plays": 125521,
+              "lies": 17049,
+              "lies_caught": 4556,
+              "truths_doubted": 16158,
+              "calls": 116021,
+              "calls_correct": 55056,
+              "forced_calls": 22,
+              "pulls": 65525,
+              "win_rate": 0.09295,
+              "win_rate_ci95": [
+                0.0890035813978267,
+                0.09705276089994479
+              ],
+              "bluff_rate": 0.13582587774157312,
+              "bluff_caught_rate": 0.2672297495454279,
+              "call_rate": 0.48033468299508986,
+              "call_accuracy": 0.47453478249627223,
+              "pulls_per_game": 3.27625
+            },
+            "honest": {
+              "games": 20000,
+              "wins": 15891,
+              "plays": 194317,
+              "lies": 1514,
+              "lies_caught": 442,
+              "truths_doubted": 65412,
+              "calls": 49095,
+              "calls_correct": 31144,
+              "forced_calls": 10121,
+              "pulls": 21092,
+              "win_rate": 0.79455,
+              "win_rate_ci95": [
+                0.7888941145872499,
+                0.8000927528152595
+              ],
+              "bluff_rate": 0.007791392415486036,
+              "bluff_caught_rate": 0.2919418758256275,
+              "call_rate": 0.20169506844362645,
+              "call_accuracy": 0.6343619513188716,
+              "pulls_per_game": 1.0546
+            },
+            "random_1": {
+              "games": 20000,
+              "wins": 1116,
+              "plays": 163249,
+              "lies": 119151,
+              "lies_caught": 50053,
+              "truths_doubted": 16984,
+              "calls": 22653,
+              "calls_correct": 5505,
+              "forced_calls": 436,
+              "pulls": 67328,
+              "win_rate": 0.0558,
+              "win_rate_ci95": [
+                0.052703273245486335,
+                0.05906733785553339
+              ],
+              "bluff_rate": 0.729872771043008,
+              "bluff_caught_rate": 0.420080402178748,
+              "call_rate": 0.1218545255026842,
+              "call_accuracy": 0.2430141703085684,
+              "pulls_per_game": 3.3664
+            }
+          }
+        },
+        "vergleich_ehrlich": {
+          "description": "Ehrlicher auf dem Platz des Agenten",
+          "players_at_table": [
+            "honest",
+            "honest",
+            "random",
+            "suspicious"
+          ],
+          "focus": "honest_0",
+          "games": 20000,
+          "rounds_per_game": 11.2709,
+          "moves_per_game": 49.7585,
+          "players": {
+            "random": {
+              "games": 20000,
+              "wins": 519,
+              "plays": 169790,
+              "lies": 124374,
+              "lies_caught": 44947,
+              "truths_doubted": 15933,
+              "calls": 24811,
+              "calls_correct": 1007,
+              "forced_calls": 0,
+              "pulls": 68751,
+              "win_rate": 0.02595,
+              "win_rate_ci95": [
+                0.02383593387252693,
+                0.028246142202300623
+              ],
+              "bluff_rate": 0.7325166382001296,
+              "bluff_caught_rate": 0.361385820187499,
+              "call_rate": 0.12749677545336355,
+              "call_accuracy": 0.04058683648381766,
+              "pulls_per_game": 3.43755
+            },
+            "suspicious": {
+              "games": 20000,
+              "wins": 456,
+              "plays": 126028,
+              "lies": 18127,
+              "lies_caught": 5290,
+              "truths_doubted": 16514,
+              "calls": 84095,
+              "calls_correct": 20196,
+              "forced_calls": 0,
+              "pulls": 69189,
+              "win_rate": 0.0228,
+              "win_rate_ci95": [
+                0.020821099637569743,
+                0.024962186308865666
+              ],
+              "bluff_rate": 0.14383311645031263,
+              "bluff_caught_rate": 0.2918298670491532,
+              "call_rate": 0.40021796757137484,
+              "call_accuracy": 0.24015696533682146,
+              "pulls_per_game": 3.45945
+            },
+            "honest_0": {
+              "games": 20000,
+              "wins": 9325,
+              "plays": 236472,
+              "lies": 2562,
+              "lies_caught": 344,
+              "truths_doubted": 70719,
+              "calls": 56550,
+              "calls_correct": 13481,
+              "forced_calls": 1761,
+              "pulls": 43858,
+              "win_rate": 0.46625,
+              "win_rate_ci95": [
+                0.4593433004946353,
+                0.47316966241544905
+              ],
+              "bluff_rate": 0.010834263676037756,
+              "bluff_caught_rate": 0.13427010148321625,
+              "call_rate": 0.19298892233347667,
+              "call_accuracy": 0.23839080459770115,
+              "pulls_per_game": 2.1929
+            },
+            "honest_1": {
+              "games": 20000,
+              "wins": 9700,
+              "plays": 237462,
+              "lies": 2546,
+              "lies_caught": 337,
+              "truths_doubted": 71334,
+              "calls": 56294,
+              "calls_correct": 13494,
+              "forced_calls": 1907,
+              "pulls": 43620,
+              "win_rate": 0.485,
+              "win_rate_ci95": [
+                0.4780770177627129,
+                0.491928743530658
+              ],
+              "bluff_rate": 0.010721715474475917,
+              "bluff_caught_rate": 0.13236449332285938,
+              "call_rate": 0.19163523468456814,
+              "call_accuracy": 0.239705830106228,
+              "pulls_per_game": 2.181
+            }
+          }
+        },
+        "vergleich_misstrauisch": {
+          "description": "Misstrauischer auf dem Platz des Agenten",
+          "players_at_table": [
+            "suspicious",
+            "honest",
+            "random",
+            "suspicious"
+          ],
+          "focus": "suspicious_0",
+          "games": 20000,
+          "rounds_per_game": 11.0613,
+          "moves_per_game": 39.90795,
+          "players": {
+            "honest": {
+              "games": 20000,
+              "wins": 16252,
+              "plays": 186354,
+              "lies": 1531,
+              "lies_caught": 638,
+              "truths_doubted": 82039,
+              "calls": 32766,
+              "calls_correct": 15190,
+              "forced_calls": 4314,
+              "pulls": 19329,
+              "win_rate": 0.8126,
+              "win_rate_ci95": [
+                0.8071318098544202,
+                0.8179481247917328
+              ],
+              "bluff_rate": 0.008215546755100507,
+              "bluff_caught_rate": 0.41672109732201174,
+              "call_rate": 0.14953450164293539,
+              "call_accuracy": 0.4635903070255753,
+              "pulls_per_game": 0.96645
+            },
+            "random": {
+              "games": 20000,
+              "wins": 602,
+              "plays": 138709,
+              "lies": 101374,
+              "lies_caught": 53707,
+              "truths_doubted": 17709,
+              "calls": 16501,
+              "calls_correct": 1336,
+              "forced_calls": 1,
+              "pulls": 68872,
+              "win_rate": 0.0301,
+              "win_rate_ci95": [
+                0.027820716179874,
+                0.03255976593712097
+              ],
+              "bluff_rate": 0.7308393831690806,
+              "bluff_caught_rate": 0.5297906761102452,
+              "call_rate": 0.10631402615810837,
+              "call_accuracy": 0.0809647900127265,
+              "pulls_per_game": 3.4436
+            },
+            "suspicious_0": {
+              "games": 20000,
+              "wins": 1560,
+              "plays": 125807,
+              "lies": 16645,
+              "lies_caught": 5673,
+              "truths_doubted": 27921,
+              "calls": 83633,
+              "calls_correct": 22802,
+              "forced_calls": 9,
+              "pulls": 66504,
+              "win_rate": 0.078,
+              "win_rate_ci95": [
+                0.07436384697315575,
+                0.08179823741367524
+              ],
+              "bluff_rate": 0.1323058335386743,
+              "bluff_caught_rate": 0.34082306999098827,
+              "call_rate": 0.3993172268907563,
+              "call_accuracy": 0.27264357370894265,
+              "pulls_per_game": 3.3252
+            },
+            "suspicious_1": {
+              "games": 20000,
+              "wins": 1586,
+              "plays": 126063,
+              "lies": 16177,
+              "lies_caught": 5470,
+              "truths_doubted": 28069,
+              "calls": 83993,
+              "calls_correct": 22944,
+              "forced_calls": 9,
+              "pulls": 66521,
+              "win_rate": 0.0793,
+              "win_rate_ci95": [
+                0.07563541070736554,
+                0.08312617436737332
+              ],
+              "bluff_rate": 0.12832472652562607,
+              "bluff_caught_rate": 0.33813438832910925,
+              "call_rate": 0.39986003732338044,
+              "call_accuracy": 0.2731656209446025,
+              "pulls_per_game": 3.32605
+            }
+          }
+        },
+        "einzel_ehrlich": {
+          "description": "Agent gegen drei Ehrliche",
+          "players_at_table": [
+            "nfsp",
+            "honest",
+            "honest",
+            "honest"
+          ],
+          "focus": "nfsp",
+          "games": 20000,
+          "rounds_per_game": 11.61975,
+          "moves_per_game": 64.88645,
+          "players": {
+            "nfsp": {
+              "games": 20000,
+              "wins": 4204,
+              "plays": 301899,
+              "lies": 179866,
+              "lies_caught": 44568,
+              "truths_doubted": 41875,
+              "calls": 15879,
+              "calls_correct": 95,
+              "forced_calls": 0,
+              "pulls": 60352,
+              "win_rate": 0.2102,
+              "win_rate_ci95": [
+                0.20460894540324293,
+                0.21590236278468034
+              ],
+              "bluff_rate": 0.595782033064038,
+              "bluff_caught_rate": 0.24778446176598135,
+              "call_rate": 0.04996884617563205,
+              "call_accuracy": 0.005982744505321494,
+              "pulls_per_game": 3.0176
+            },
+            "honest_1": {
+              "games": 20000,
+              "wins": 5206,
+              "plays": 253491,
+              "lies": 2968,
+              "lies_caught": 52,
+              "truths_doubted": 47987,
+              "calls": 71089,
+              "calls_correct": 14348,
+              "forced_calls": 934,
+              "pulls": 57531,
+              "win_rate": 0.2603,
+              "win_rate_ci95": [
+                0.2542650089094804,
+                0.2664270565585845
+              ],
+              "bluff_rate": 0.01170850247148814,
+              "bluff_caught_rate": 0.01752021563342318,
+              "call_rate": 0.2190184238092304,
+              "call_accuracy": 0.2018315069842029,
+              "pulls_per_game": 2.87655
+            },
+            "honest_2": {
+              "games": 20000,
+              "wins": 5321,
+              "plays": 254929,
+              "lies": 2836,
+              "lies_caught": 43,
+              "truths_doubted": 48766,
+              "calls": 71228,
+              "calls_correct": 14735,
+              "forced_calls": 932,
+              "pulls": 57256,
+              "win_rate": 0.26605,
+              "win_rate_ci95": [
+                0.2599710590127557,
+                0.27221879795951714
+              ],
+              "bluff_rate": 0.011124666083497757,
+              "bluff_caught_rate": 0.015162200282087448,
+              "call_rate": 0.21838562410127638,
+              "call_accuracy": 0.20687089346886056,
+              "pulls_per_game": 2.8628
+            },
+            "honest_0": {
+              "games": 20000,
+              "wins": 5269,
+              "plays": 255015,
+              "lies": 2961,
+              "lies_caught": 38,
+              "truths_doubted": 49066,
+              "calls": 71349,
+              "calls_correct": 14882,
+              "forced_calls": 984,
+              "pulls": 57256,
+              "win_rate": 0.26345,
+              "win_rate_ci95": [
+                0.25739076596454435,
+                0.26960008963191284
+              ],
+              "bluff_rate": 0.011611081701076408,
+              "bluff_caught_rate": 0.012833502195204323,
+              "call_rate": 0.2186178622642203,
+              "call_accuracy": 0.2085803585193906,
+              "pulls_per_game": 2.8628
+            }
+          }
+        },
+        "einzel_zocker": {
+          "description": "Agent gegen drei Zocker",
+          "players_at_table": [
+            "nfsp",
+            "random",
+            "random",
+            "random"
+          ],
+          "focus": "nfsp",
+          "games": 20000,
+          "rounds_per_game": 11.5289,
+          "moves_per_game": 60.49285,
+          "players": {
+            "random_0": {
+              "games": 20000,
+              "wins": 3060,
+              "plays": 243275,
+              "lies": 175593,
+              "lies_caught": 42895,
+              "truths_doubted": 15456,
+              "calls": 45333,
+              "calls_correct": 28030,
+              "forced_calls": 6687,
+              "pulls": 63230,
+              "win_rate": 0.153,
+              "win_rate_ci95": [
+                0.1480775007854437,
+                0.15805577713453342
+              ],
+              "bluff_rate": 0.7217880998869592,
+              "bluff_caught_rate": 0.24428650344831515,
+              "call_rate": 0.15707464796540638,
+              "call_accuracy": 0.6183133699512496,
+              "pulls_per_game": 3.1615
+            },
+            "random_1": {
+              "games": 20000,
+              "wins": 3057,
+              "plays": 242852,
+              "lies": 175314,
+              "lies_caught": 42896,
+              "truths_doubted": 15516,
+              "calls": 45110,
+              "calls_correct": 27924,
+              "forced_calls": 6651,
+              "pulls": 63061,
+              "win_rate": 0.15285,
+              "win_rate_ci95": [
+                0.14792953356374644,
+                0.15790380196916443
+              ],
+              "bluff_rate": 0.7218964636898193,
+              "bluff_caught_rate": 0.24468097242661738,
+              "call_rate": 0.15665261388655446,
+              "call_accuracy": 0.6190201729106628,
+              "pulls_per_game": 3.15305
+            },
+            "nfsp": {
+              "games": 20000,
+              "wins": 10852,
+              "plays": 250838,
+              "lies": 127060,
+              "lies_caught": 23916,
+              "truths_doubted": 31605,
+              "calls": 62760,
+              "calls_correct": 49234,
+              "forced_calls": 12100,
+              "pulls": 40942,
+              "win_rate": 0.5426,
+              "win_rate_ci95": [
+                0.5356880277686771,
+                0.5494956101581498
+              ],
+              "bluff_rate": 0.5065420709780815,
+              "bluff_caught_rate": 0.18822603494412088,
+              "call_rate": 0.20012882735221527,
+              "call_accuracy": 0.7844805608667942,
+              "pulls_per_game": 2.0471
+            },
+            "random_2": {
+              "games": 20000,
+              "wins": 3031,
+              "plays": 242314,
+              "lies": 174890,
+              "lies_caught": 42947,
+              "truths_doubted": 15347,
+              "calls": 45213,
+              "calls_correct": 27838,
+              "forced_calls": 6724,
+              "pulls": 63345,
+              "win_rate": 0.15155,
+              "win_rate_ci95": [
+                0.14664722123857474,
+                0.1565866136064282
+              ],
+              "bluff_rate": 0.7217494655694677,
+              "bluff_caught_rate": 0.24556578420721598,
+              "call_rate": 0.15724784107231668,
+              "call_accuracy": 0.615707871629841,
+              "pulls_per_game": 3.16725
+            }
+          }
+        },
+        "einzel_misstrauisch": {
+          "description": "Agent gegen drei Misstrauische",
+          "players_at_table": [
+            "nfsp",
+            "suspicious",
+            "suspicious",
+            "suspicious"
+          ],
+          "focus": "nfsp",
+          "games": 20000,
+          "rounds_per_game": 11.77355,
+          "moves_per_game": 37.2534,
+          "players": {
+            "nfsp": {
+              "games": 20000,
+              "wins": 3252,
+              "plays": 148609,
+              "lies": 89320,
+              "lies_caught": 58614,
+              "truths_doubted": 38576,
+              "calls": 5373,
+              "calls_correct": 1149,
+              "forced_calls": 48,
+              "pulls": 62838,
+              "win_rate": 0.1626,
+              "win_rate_ci95": [
+                0.15755079233974248,
+                0.16777879835247736
+              ],
+              "bluff_rate": 0.6010403138437107,
+              "bluff_caught_rate": 0.6562248096730855,
+              "call_rate": 0.034893688872725384,
+              "call_accuracy": 0.2138470128419877,
+              "pulls_per_game": 3.1419
+            },
+            "suspicious_2": {
+              "games": 20000,
+              "wins": 5692,
+              "plays": 120621,
+              "lies": 12529,
+              "lies_caught": 4963,
+              "truths_doubted": 41333,
+              "calls": 76640,
+              "calls_correct": 24129,
+              "forced_calls": 90,
+              "pulls": 57488,
+              "win_rate": 0.2846,
+              "win_rate_ci95": [
+                0.2783881881557951,
+                0.29089454401700926
+              ],
+              "bluff_rate": 0.10387080193332836,
+              "bluff_caught_rate": 0.39612099928166655,
+              "call_rate": 0.38852079224986186,
+              "call_accuracy": 0.3148355949895616,
+              "pulls_per_game": 2.8744
+            },
+            "suspicious_0": {
+              "games": 20000,
+              "wins": 5525,
+              "plays": 120065,
+              "lies": 12532,
+              "lies_caught": 4988,
+              "truths_doubted": 40905,
+              "calls": 76314,
+              "calls_correct": 23792,
+              "forced_calls": 89,
+              "pulls": 57529,
+              "win_rate": 0.27625,
+              "win_rate_ci95": [
+                0.2700963442663612,
+                0.28248959502641946
+              ],
+              "bluff_rate": 0.10437679590221963,
+              "bluff_caught_rate": 0.3980210660708586,
+              "call_rate": 0.3886057063127931,
+              "call_accuracy": 0.3117645517205231,
+              "pulls_per_game": 2.87645
+            },
+            "suspicious_1": {
+              "games": 20000,
+              "wins": 5531,
+              "plays": 120302,
+              "lies": 12502,
+              "lies_caught": 5005,
+              "truths_doubted": 41087,
+              "calls": 76837,
+              "calls_correct": 24239,
+              "forced_calls": 80,
+              "pulls": 57616,
+              "win_rate": 0.27655,
+              "win_rate_ci95": [
+                0.2703942084870302,
+                0.2827916155798831
+              ],
+              "bluff_rate": 0.10392179681135809,
+              "bluff_caught_rate": 0.40033594624860025,
+              "call_rate": 0.3897605243001131,
+              "call_accuracy": 0.31545999973970873,
+              "pulls_per_game": 2.8808
+            }
+          }
+        },
+        "gegenprobe_ehrlich": {
+          "description": "Ein Ehrlicher gegen drei Agenten",
+          "players_at_table": [
+            "honest",
+            "nfsp",
+            "nfsp",
+            "nfsp"
+          ],
+          "focus": "honest",
+          "games": 20000,
+          "rounds_per_game": 11.6105,
+          "moves_per_game": 70.72125,
+          "players": {
+            "nfsp_2": {
+              "games": 20000,
+              "wins": 5527,
+              "plays": 316051,
+              "lies": 167415,
+              "lies_caught": 33715,
+              "truths_doubted": 39543,
+              "calls": 34863,
+              "calls_correct": 14126,
+              "forced_calls": 2735,
+              "pulls": 56654,
+              "win_rate": 0.27635,
+              "win_rate_ci95": [
+                0.27019563195266516,
+                0.2825902689314931
+              ],
+              "bluff_rate": 0.5297088128181844,
+              "bluff_caught_rate": 0.20138577785742018,
+              "call_rate": 0.09934912827644381,
+              "call_accuracy": 0.4051860138255457,
+              "pulls_per_game": 2.8327
+            },
+            "nfsp_0": {
+              "games": 20000,
+              "wins": 5541,
+              "plays": 316709,
+              "lies": 168060,
+              "lies_caught": 33625,
+              "truths_doubted": 39461,
+              "calls": 35134,
+              "calls_correct": 14153,
+              "forced_calls": 2642,
+              "pulls": 56735,
+              "win_rate": 0.27705,
+              "win_rate_ci95": [
+                0.2708906565938093,
+                0.2832949754299917
+              ],
+              "bluff_rate": 0.5306448506357571,
+              "bluff_caught_rate": 0.20007735332619303,
+              "call_rate": 0.099857038508653,
+              "call_accuracy": 0.40282916832697674,
+              "pulls_per_game": 2.83675
+            },
+            "nfsp_1": {
+              "games": 20000,
+              "wins": 5547,
+              "plays": 316655,
+              "lies": 167789,
+              "lies_caught": 33645,
+              "truths_doubted": 39544,
+              "calls": 34820,
+              "calls_correct": 14181,
+              "forced_calls": 2666,
+              "pulls": 56412,
+              "win_rate": 0.27735,
+              "win_rate_ci95": [
+                0.27118853009558486,
+                0.2835969867023487
+              ],
+              "bluff_rate": 0.5298795218771218,
+              "bluff_caught_rate": 0.2005197003379244,
+              "call_rate": 0.09906821253289708,
+              "call_accuracy": 0.4072659391154509,
+              "pulls_per_game": 2.8206
+            },
+            "honest": {
+              "games": 20000,
+              "wins": 3385,
+              "plays": 232800,
+              "lies": 3306,
+              "lies_caught": 59,
+              "truths_doubted": 12618,
+              "calls": 117123,
+              "calls_correct": 56578,
+              "forced_calls": 2227,
+              "pulls": 62409,
+              "win_rate": 0.16925,
+              "win_rate_ci95": [
+                0.16411677424433346,
+                0.174510262274492
+              ],
+              "bluff_rate": 0.014201030927835052,
+              "bluff_caught_rate": 0.017846339987900785,
+              "call_rate": 0.3347107792285731,
+              "call_accuracy": 0.4830648122059715,
+              "pulls_per_game": 3.12045
+            }
+          }
+        },
+        "gegenprobe_zocker": {
+          "description": "Ein Zocker gegen drei Agenten",
+          "players_at_table": [
+            "random",
+            "nfsp",
+            "nfsp",
+            "nfsp"
+          ],
+          "focus": "random",
+          "games": 20000,
+          "rounds_per_game": 11.59595,
+          "moves_per_game": 70.8223,
+          "players": {
+            "nfsp_0": {
+              "games": 20000,
+              "wins": 6442,
+              "plays": 313191,
+              "lies": 163229,
+              "lies_caught": 25604,
+              "truths_doubted": 33865,
+              "calls": 53131,
+              "calls_correct": 28919,
+              "forced_calls": 6726,
+              "pulls": 54380,
+              "win_rate": 0.3221,
+              "win_rate_ci95": [
+                0.31565851113252485,
+                0.3286098178068525
+              ],
+              "bluff_rate": 0.5211803659747566,
+              "bluff_caught_rate": 0.15685938160498442,
+              "call_rate": 0.14503906399288058,
+              "call_accuracy": 0.5442961736086277,
+              "pulls_per_game": 2.719
+            },
+            "nfsp_1": {
+              "games": 20000,
+              "wins": 6360,
+              "plays": 314231,
+              "lies": 163884,
+              "lies_caught": 25689,
+              "truths_doubted": 33785,
+              "calls": 53578,
+              "calls_correct": 29146,
+              "forced_calls": 6851,
+              "pulls": 54692,
+              "win_rate": 0.318,
+              "win_rate_ci95": [
+                0.3115812115613483,
+                0.3244886921315504
+              ],
+              "bluff_rate": 0.5215398862620174,
+              "bluff_caught_rate": 0.15675111664347954,
+              "call_rate": 0.14566799616105097,
+              "call_accuracy": 0.5439919369890627,
+              "pulls_per_game": 2.7346
+            },
+            "nfsp_2": {
+              "games": 20000,
+              "wins": 6319,
+              "plays": 312469,
+              "lies": 162880,
+              "lies_caught": 25646,
+              "truths_doubted": 33543,
+              "calls": 52905,
+              "calls_correct": 28709,
+              "forced_calls": 6798,
+              "pulls": 54444,
+              "win_rate": 0.31595,
+              "win_rate_ci95": [
+                0.30954277759097565,
+                0.32242791347868377
+              ],
+              "bluff_rate": 0.5212677097568079,
+              "bluff_caught_rate": 0.15745333988212182,
+              "call_rate": 0.14479683830814452,
+              "call_accuracy": 0.5426519232586712,
+              "pulls_per_game": 2.7222
+            },
+            "random": {
+              "games": 20000,
+              "wins": 879,
+              "plays": 244636,
+              "lies": 175818,
+              "lies_caught": 41641,
+              "truths_doubted": 12146,
+              "calls": 49410,
+              "calls_correct": 24870,
+              "forced_calls": 2520,
+              "pulls": 68403,
+              "win_rate": 0.04395,
+              "win_rate_ci95": [
+                0.041195572410317204,
+                0.04687959011246543
+              ],
+              "bluff_rate": 0.7186922611553491,
+              "bluff_caught_rate": 0.23684150655791786,
+              "call_rate": 0.16803493330975425,
+              "call_accuracy": 0.5033394049787493,
+              "pulls_per_game": 3.42015
+            }
+          }
+        },
+        "gegenprobe_misstrauisch": {
+          "description": "Ein Misstrauischer gegen drei Agenten",
+          "players_at_table": [
+            "suspicious",
+            "nfsp",
+            "nfsp",
+            "nfsp"
+          ],
+          "focus": "suspicious",
+          "games": 20000,
+          "rounds_per_game": 11.5326,
+          "moves_per_game": 55.5248,
+          "players": {
+            "suspicious": {
+              "games": 20000,
+              "wins": 2584,
+              "plays": 134946,
+              "lies": 21443,
+              "lies_caught": 2453,
+              "truths_doubted": 4948,
+              "calls": 128278,
+              "calls_correct": 66620,
+              "forced_calls": 356,
+              "pulls": 64348,
+              "win_rate": 0.1292,
+              "win_rate_ci95": [
+                0.12462241034509315,
+                0.13392000882703228
+              ],
+              "bluff_rate": 0.1589005972759474,
+              "bluff_caught_rate": 0.11439630648696544,
+              "call_rate": 0.487333981703796,
+              "call_accuracy": 0.51934080668548,
+              "pulls_per_game": 3.2174
+            },
+            "nfsp_2": {
+              "games": 20000,
+              "wins": 5770,
+              "plays": 248757,
+              "lies": 128135,
+              "lies_caught": 35472,
+              "truths_doubted": 39289,
+              "calls": 31277,
+              "calls_correct": 13287,
+              "forced_calls": 3006,
+              "pulls": 55840,
+              "win_rate": 0.2885,
+              "win_rate_ci95": [
+                0.28226193036646463,
+                0.2948193038700633
+              ],
+              "bluff_rate": 0.5151010825826007,
+              "bluff_caught_rate": 0.2768330276661334,
+              "call_rate": 0.11169000907032718,
+              "call_accuracy": 0.42481695814816,
+              "pulls_per_game": 2.792
+            },
+            "nfsp_1": {
+              "games": 20000,
+              "wins": 5886,
+              "plays": 248587,
+              "lies": 127568,
+              "lies_caught": 35330,
+              "truths_doubted": 39047,
+              "calls": 30863,
+              "calls_correct": 13195,
+              "forced_calls": 2985,
+              "pulls": 55345,
+              "win_rate": 0.2943,
+              "win_rate_ci95": [
+                0.2880239259924056,
+                0.30065508054401896
+              ],
+              "bluff_rate": 0.5131724506913072,
+              "bluff_caught_rate": 0.27695033237175465,
+              "call_rate": 0.11044193952406513,
+              "call_accuracy": 0.4275345883420277,
+              "pulls_per_game": 2.76725
+            },
+            "nfsp_0": {
+              "games": 20000,
+              "wins": 5760,
+              "plays": 247554,
+              "lies": 126992,
+              "lies_caught": 34987,
+              "truths_doubted": 39126,
+              "calls": 30979,
+              "calls_correct": 13088,
+              "forced_calls": 2908,
+              "pulls": 55119,
+              "win_rate": 0.288,
+              "win_rate_ci95": [
+                0.2817652649480463,
+                0.2943161613315939
+              ],
+              "bluff_rate": 0.5129870654483466,
+              "bluff_caught_rate": 0.2755055436562933,
+              "call_rate": 0.11122200960029871,
+              "call_accuracy": 0.422479744342942,
+              "pulls_per_game": 2.75595
+            }
+          }
+        }
+      }
+    }
+  }
+}

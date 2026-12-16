@@ -260,4 +260,13 @@ So lässt sich trennen, was das Gedächtnis bringt (Zeilen vergleichen) und was 
 
 4. **Unbekannte Gegner bleiben schwer.** Variante M hat den Misstrauischen nie gesehen. Gegen drei davon gewinnt sie 19,4 %. Das ist mehr als ohne Gedächtnis (N: 12,1 %), aber weniger als Zufall und viel weniger als Variante L (60,2 %).
 
+**Wiederholung mit anderem Startwert** (`results/wiederholung.json`, gleiches Turnier): Ein einzelner Trainingslauf kann Glück sein. Deshalb habe ich L und K noch einmal mit Startwert 7 statt 42 trainiert.
+
+| Gewinnrate | L, 1. Lauf | L, 2. Lauf | K, 1. Lauf | K, 2. Lauf |
+| --- | --- | --- | --- | --- |
+| Haupttisch | 49,4 % | 48,4 % | 28,4 % | 28,8 % |
+| gegen 3 Misstrauische | 60,2 % | 60,0 % | 17,2 % | 16,3 % |
+
+Zwei Läufe liegen höchstens einen Punkt auseinander, der Effekt des Gedächtnisses beträgt rund 20 Punkte. Er ist also kein Zufallstreffer. Die anderen Varianten dieser Studie (F, J, M, N) wurden nicht im Turnier wiederholt.
+
 **Entscheidung:** In der Demo spielt Variante L. Sie ist am Haupttisch die stärkste, und am Stand sitzen neben dem Besucher genau diese Regelbots.

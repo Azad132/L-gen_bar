@@ -165,7 +165,7 @@ Der Misstrauische zweifelt oft an, also lohnt sich Lügen gegen ihn weniger. Vor
 
 **Ist der Agent besser als ein Mensch?** Das weiß ich nicht. Es ist nicht gemessen. Die Demo zählt am Stand mit, das ist aber keine kontrollierte Studie.
 
-**Wie sicher sind die Zahlen?** Der Zufall im Turnier ist klein: höchstens ± 0,7 Punkte. Der Zufall im Training ist nicht voll erfasst, weil jede Variante nur einmal trainiert wurde. Zwei Läufe mit gleichen Einstellungen (F und I) lagen 0,8 Punkte auseinander. Der Effekt von über 20 Punkten ist viel größer.
+**Wie sicher sind die Zahlen?** Der Zufall im Turnier ist klein: höchstens ± 0,7 Punkte. Der Zufall im Training ist nicht voll erfasst, weil die meisten Varianten nur einmal trainiert wurden. Die beiden wichtigsten habe ich mit anderem Startwert wiederholt: mit Gedächtnis (L) 49,4 % und 48,4 %, ohne (K) 28,4 % und 28,8 %. Der Unterschied von rund 20 Punkten ist viel größer als der Abstand zwischen zwei Läufen. Kleine Unterschiede, zum Beispiel zwischen F und J, können dagegen Zufall sein.
 
 **Hat er ein Nash-Gleichgewicht gefunden?** Das behaupte ich nicht. Für vier Spieler gibt es keine Garantie. Mit Regelbots am Tisch lernt er außerdem eine Antwort auf diese Mischung von Gegnern, kein Gleichgewicht.
 
